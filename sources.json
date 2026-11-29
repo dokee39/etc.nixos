@@ -9,13 +9,13 @@
     "type": "flatpak",
     "appId": "com.qq.QQ",
     "origin": "flathub",
-    "commit": "b443ff33649f058db5ddb836d02ba156875a4bab6b0422b5846b43391f82296d"
+    "commit": "981efa04e082cff84094a57ec8588609b7e5accb73becd2fa162632d68eaea29"
   },
   "wechat": {
     "type": "flatpak",
     "appId": "com.tencent.WeChat",
     "origin": "flathub",
-    "commit": "aefa450c5865df4b41d96b39c133d1cee42a4bc17450561240074444e095a38d"
+    "commit": "72e3598a698b4a06f45f3fd4cf633a1dbe639890275e187844ffb2ca91bd2244"
   },
   "mikan": {
     "type": "binary",
