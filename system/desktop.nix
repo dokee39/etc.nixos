@@ -1,4 +1,4 @@
-{ config, pkgs, pkgs-stable, lib, ... }:
+{ config, pkgs, lib, ... }:
 
 let
   cfg = config.terra.desktop;

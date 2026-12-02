@@ -4,7 +4,7 @@
   inputs = {
     # --- Core ---
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -75,6 +75,10 @@
     };
     nautilus-image-converter = {
       url = "git+https://gitlab.gnome.org/coreyberla/nautilus-image-converter.git?ref=master";
+      flake = false;
+    };
+    readable-ai-writing = {
+      url = "github:starx237/readable-ai-writing";
       flake = false;
     };
   };

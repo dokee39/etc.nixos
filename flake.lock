@@ -367,16 +367,16 @@
     },
     "nixpkgs-stable": {
       "locked": {
-        "lastModified": 1795745122,
-        "narHash": "sha256-Gja9/QSid9d+cZFxkfouWo1V75Sm04sSFXQ9ZpwERXs=",
+        "lastModified": 1796009367,
+        "narHash": "sha256-gxzydX7Fzv05DYABur5VB/qZtNrj6lEris2qdD2IuaE=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "2ced669bc364aaadc953d5891c0d3edb6f521a00",
+        "rev": "8ffbc60b79e394393670d18a3c9a6b3d72aac6eb",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
-        "ref": "nixos-26.05",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -419,6 +419,22 @@
         "type": "github"
       }
     },
+    "readable-ai-writing": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796020850,
+        "narHash": "sha256-rsO6M0WnTzdNQLjME7jyCN3lGkVp+YpXiJ1DkA6FgC0=",
+        "owner": "starx237",
+        "repo": "readable-ai-writing",
+        "rev": "42b686c6d676f88743ee9827398db9492ed98e69",
+        "type": "github"
+      },
+      "original": {
+        "owner": "starx237",
+        "repo": "readable-ai-writing",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "aagl": "aagl",
@@ -439,6 +455,7 @@
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-stable": "nixpkgs-stable",
         "nixvim": "nixvim",
+        "readable-ai-writing": "readable-ai-writing",
         "rose-pine-zellij": "rose-pine-zellij"
       }
     },
