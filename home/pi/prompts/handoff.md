@@ -1,12 +1,12 @@
 ---
-description: Generate a handoff document, save to /tmp, and copy to clipboard.
+description: Generate a handoff document, save it to /tmp, and copy it to the clipboard.
 argument-hint: "[optional focus]"
 ---
 Generate a handoff document: $ARGUMENTS
 
-1. Write for the next session: capture current state and what remains, leaving out chat history and dead ends unless they explain a key decision or gotcha.
+1. Write for the next session: capture the current state and what remains, and leave out chat history and dead ends unless they explain a key decision or gotcha.
 
-2. Use this format, skipping empty sections:
+2. Use this format and skip any empty sections:
 
   ## Task Background
   [Goal, problem context, and core requirements]
@@ -41,5 +41,5 @@ Generate a handoff document: $ARGUMENTS
   path/to/changed.ts
   </modified-files>
 
-3. Write to `/tmp/pi-handoff-<slug>.md` and copy with `wl-copy < /tmp/pi-handoff-<slug>.md`.
+3. Save the document to `/tmp/pi-handoff-<slug>.md` and copy it to the clipboard with `wl-copy < /tmp/pi-handoff-<slug>.md`.
 4. Reply with the file path only.

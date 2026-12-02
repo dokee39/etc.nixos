@@ -1,6 +1,6 @@
 ---
 name: coding
-description: General coding rules for writing, changing, refactoring, debugging, or reviewing code and tests (codebase consistency, minimal design, boundary validation, fail-fast errors, testing, and code clarity).
+description: General coding rules for writing, changing, refactoring, debugging, or reviewing code and tests (codebase consistency, minimal design, boundary validation, fail-fast error handling, testing, and code clarity).
 ---
 
 # Coding Principles
@@ -8,8 +8,8 @@ description: General coding rules for writing, changing, refactoring, debugging,
 ## Structure & Consistency
 
 - Match the repository's directory layout, naming style, idioms, and module boundaries. Reuse or extend existing entry points and shared helpers instead of writing one-off duplicates.
-- When moving, merging, or replacing code—or changing interfaces and entry points—check where it is created or registered, update callers, and remove old paths. When fixing a bug caused by a repeated pattern, check similar code paths for the same bug. Never silently duplicate, bypass, or half-migrate an existing design: finish the migration within scope, or point out any parallel paths left behind and why.
-- Recheck symbol, parameter, and file names whenever behavior, role, or types change. Rename outdated internal names within scope; if an outdated name is part of a public API, config key, or data schema, keep compatibility and point out the mismatch.
+- When you move, merge, or replace code, or change interfaces and entry points, check where the affected code is created or registered, update callers, and remove old paths. When fixing a bug caused by a repeated pattern, check similar code paths for the same bug. Never silently duplicate, bypass, or half-migrate an existing design. Finish the migration within scope, or point out any parallel paths left behind and explain why they remain.
+- Recheck symbol, parameter, and file names whenever behavior, role, or types change. Update outdated internal names within scope. However, if an outdated name is part of a public API, config key, or data schema, preserve compatibility and point out the mismatch.
 - When a change outgrows the existing structure, reshape the control and data flow instead of bolting on boolean flags or special-case branches. Delete dead code, unused imports, commented-out blocks, and unused compatibility code.
 
 ```python
@@ -38,11 +38,11 @@ def verify_claims(tok: Token) -> Claims:
 
 ## Minimal Design
 
-- Prefer plain data and functions over classes, factories, builders, or manager objects unless state, resource lifecycles, or multiple implementations genuinely need them.
+- Prefer plain data and functions over classes, factories, builders, or manager objects unless you genuinely need those abstractions for state, resource lifecycles, or multiple implementations.
 - Avoid interfaces or traits with only one implementation, pass-through wrappers, and one-off helpers that break up straight-line code without hiding real complexity. Follow the project's existing layers without adding extra pass-through layers.
-- Build only what is needed now—no unrequested config options, extension hooks, or abstractions for imaginary future callers. Create a new file only when it has a clear, separate role.
-- Extract shared code only when duplicates change for the same reason; prefer small local repetition over tying different cases together behind flag-heavy helpers.
-- Keep functions, fields, and types private by default, exposing them only when external callers need them. Put repeated, spec-defined, or meaningful domain values into named constants or enums; keep obvious one-off literals inline.
+- Build only what is needed now, and do not add unrequested config options, extension hooks, or abstractions for imaginary future callers. Create a new file only when it has a clear, separate role.
+- Extract shared code only when duplicates change for the same reason. Prefer small local repetition over tying different cases together behind flag-heavy helpers.
+- Keep functions, fields, and types private by default, exposing them only when external callers need them. Put repeated, spec-defined, or meaningful domain values into named constants or enums, but keep obvious one-off literals inline.
 
 ```python
 # BAD — unrequested options, class for stateless work, pointless helper
@@ -63,10 +63,10 @@ def format_timings(timings: list[tuple[str, float]]) -> str:
 ## Boundaries & Fail-Fast
 
 - Parse, validate, and normalize untrusted input once at external boundaries (CLI, network, file I/O, config loading, FFI).
-- Past the boundary, trust types, parsed data, and caller contracts: no redundant null or type checks, no `.get()` fallbacks on required fields, no handling for input types callers never pass, and no defensive copies when data is not mutated.
-- Fail fast when assumptions break. Propagate errors (`?`, `Result`, exceptions) with specific details (IDs, bad values, what was expected).
-- Never silently drop unexpected errors (`except: pass`, bare `let _ = ...`, `.ok()`) or catch only to log and re-raise. Catch errors only to recover, convert them at a module or protocol boundary, or add key details (file path, ID, input) missing from a lower-level error—never wrap calls just to repeat the call stack.
-- When a missing item or cleanup failure is harmless, prefer built-in idempotent options (`missing_ok=True`). When an error must be ignored directly, match only the specific expected error and comment why if non-obvious.
+- Past the boundary, trust types, parsed data, and caller contracts. Do not add redundant null or type checks, `.get()` fallbacks on required fields, handling for input types callers never pass, or defensive copies when data is not mutated.
+- Fail fast when assumptions break. Propagate errors (`?`, `Result`, or exceptions) with specific details, such as IDs, bad values, and what was expected.
+- Never silently drop unexpected errors (`except: pass`, bare `let _ = ...`, or `.ok()`), or catch errors only to log and re-raise them. Catch errors only to recover, to convert them at a module or protocol boundary, or to add key details (file path, ID, or input) missing from a lower-level error. Never wrap calls just to repeat the call stack.
+- Prefer built-in idempotent options (such as `missing_ok=True`) when a missing item or cleanup failure is harmless. If you must ignore an error directly, match only the specific expected error, and add a comment explaining the reason when it is not obvious.
 
 ```python
 # BAD — internal null/type checks, type guessing, raw env fallback, swallowed error
@@ -92,13 +92,13 @@ def run_step(step: Step, timeout_s: int) -> Artifact:
 
 ## Verification & Testing
 
-- Reproduce or trace the root cause before fixing non-obvious bugs.
-- Test distinct behaviors and real edge cases, using parameterized or table-driven tests instead of copy-pasted test functions. Do not mock internal helpers, copy production logic into assertions, build heavy fixtures for simple inputs, or test trivial wiring and things the type system already guarantees.
+- Before fixing a non-obvious bug, reproduce it or trace its root cause.
+- Test distinct behaviors and real edge cases, using parameterized or table-driven tests instead of copy-pasted test functions. Do not mock internal helpers, copy production logic into assertions, or build heavy fixtures for simple inputs. Do not test trivial wiring or anything the type system already guarantees.
 - Never make checks pass by weakening assertions, skipping or deleting failing tests, silencing linters without cause, or adding test-only branches to production code.
 
 ## Code Clarity
 
-- Flatten control flow with guard clauses and early `return` or `continue`; avoid unnecessary `async` wrappers.
-- Write all comments in English, and comment only when assumptions, tradeoffs, or domain rules are not obvious from the code—explain *why*, never restate *what* or narrate steps. Leave out section banners, emojis, hedging comments, and vague TODOs.
-- Never suppress type, lint, or memory-safety checks (`unsafe`, `# type: ignore`, `#[allow(...)]`) without an inline comment explaining why it is safe or necessary.
-- Use clear, specific names (`merged_config`, `parse_header`); never use vague AI filler words in names or comments (`enhanced`, `robust`, `graceful`, `streamlined`, `optimized`, `properly`, `safely`, `comprehensive`).
+- Flatten control flow with guard clauses and early `return` or `continue` statements. Avoid unnecessary `async` wrappers.
+- Write all comments in English, and comment only when assumptions, tradeoffs, or domain rules are not obvious from the code. Explain *why*, and never restate *what* the code does or narrate steps. Leave out section banners, emojis, hedging comments, and vague TODOs.
+- Never suppress type, lint, or memory-safety checks (`unsafe`, `# type: ignore`, or `#[allow(...)]`) without an inline comment explaining why doing so is safe or necessary.
+- Use clear, specific names (`merged_config`, `parse_header`). In names and comments, never use vague AI filler words such as `enhanced`, `robust`, `graceful`, `streamlined`, `optimized`, `properly`, `safely`, or `comprehensive`.
