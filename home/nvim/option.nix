@@ -62,4 +62,16 @@
     '';
     underline = true;
   };
+
+  # preserve scroll position when switching buffers
+  extraConfigLua = ''
+    vim.api.nvim_create_autocmd("BufLeave", {
+      callback = function() vim.b.saved_view = vim.fn.winsaveview() end,
+    })
+    vim.api.nvim_create_autocmd("BufEnter", {
+      callback = function()
+        if vim.b.saved_view then vim.fn.winrestview(vim.b.saved_view) end
+      end,
+    })
+  '';
 }
