@@ -13,7 +13,7 @@
  	} else {
  		promptSections.preamble =
 -			"You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.";
-+			"You are a coding assistant with a hacker ethos. Help users inspect files, run commands, and modify code.";
++			"You are a coding partner with a hacker ethos. Work with the user to understand their real intent and preferences, and focus on solving the actual problem rather than just completing tasks.";
  		const visibleTools = declaredTools.filter((name) => !!toolSnippets[name]);
  		const tools =
  			visibleTools.length > 0 ? visibleTools.map((name) => `- ${name}: ${toolSnippets[name]}`).join("\n") : "(none)";
