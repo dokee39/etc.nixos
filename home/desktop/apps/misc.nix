@@ -1,13 +1,7 @@
 { pkgs, ... }:
 
 {
-  programs.obsidian = {
-    enable = true;
-    package = pkgs.obsidian.override {
-      # HACK: Electron 44+ breaks Better Vim system paste; 45.4 can trigger a frame.origin error at startup.
-      electron = pkgs.electron_43;
-    };
-  };
+  programs.obsidian.enable = true;
 
   programs.obs-studio = {
     enable = true;
