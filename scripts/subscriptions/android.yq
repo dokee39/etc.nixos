@@ -6,6 +6,20 @@
   }
 ] |
 
+# HACK: Pre-start tsnet to avoid cold-start NXDOMAIN caching.
+.["proxy-groups"] += [
+  {
+    "name": "tailscale-warmup",
+    "type": "url-test",
+    "hidden": true,
+    "proxies": ["tailscale"],
+    "url": "http://100.100.100.100",
+    "interval": 86400,
+    "lazy": true,
+    "timeout": 1000
+  }
+] |
+
 .dns."nameserver-policy" = (
   {"+.taila9e231.ts.net": "ts://tailscale"}
   * .dns."nameserver-policy"
