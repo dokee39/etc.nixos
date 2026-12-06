@@ -3,7 +3,7 @@
     "type": "flatpak",
     "appId": "com.usebottles.bottles",
     "origin": "flathub",
-    "commit": "fdc78f6089d23f2d2e688b162936e4d580c384bf47f048dbd06a0a7c7ec6be33"
+    "commit": "10bae78de6342810fcdcf50492dd2c2934c82710573bf59c2da0d82a63aeb0e7"
   },
   "qq": {
     "type": "flatpak",
