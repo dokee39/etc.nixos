@@ -14,6 +14,7 @@
   wayland.windowManager.niri = {
     enable = true;
     package = pkgs.niri;
+    portalPackage = null;
 
     settings = {
       prefer-no-csd = { };

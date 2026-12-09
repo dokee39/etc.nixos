@@ -76,18 +76,17 @@ in {
     };
   };
 
-  config = {
+  config = lib.mkIf cfg.enable {
     assertions = [
       {
         assertion =
-          !cfg.enable
-          || builtins.length (builtins.filter
+          builtins.length (builtins.filter
             (name: cfg.monitors.${name}.primary)
             (builtins.attrNames cfg.monitors)) == 1;
         message = "terra.desktop.monitors must have exactly one primary monitor";
       }
     ];
-  } // lib.mkIf cfg.enable {
+
     services.displayManager.sessionPackages = [ pkgs.niri ];
     services.displayManager.ly = {
       enable = true;

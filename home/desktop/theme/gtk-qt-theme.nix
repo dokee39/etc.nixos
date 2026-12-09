@@ -58,4 +58,13 @@ in {
       Theme=Colloid-Dark
     '';
   };
+
+  home.pointerCursor = {
+    enable = true;
+    gtk.enable = true;
+
+    package = pkgs.rose-pine-cursor;
+    name = "BreezeX-RosePine-Linux";
+    size = 24;
+  };
 }

@@ -25,6 +25,6 @@
   systemd.services.sshd.serviceConfig.OOMScoreAdjust = -900;
   systemd.services.systemd-logind.serviceConfig.OOMScoreAdjust = -500;
   systemd.services.iwd.serviceConfig.OOMScoreAdjust = -500;
-  systemd.services.systemd-networkd.serviceConfig.OOMScoreAdjust = -500;
+  systemd.services.NetworkManager.serviceConfig.OOMScoreAdjust = -500;
   systemd.services.systemd-resolved.serviceConfig.OOMScoreAdjust = -500;
 }

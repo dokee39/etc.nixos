@@ -121,12 +121,6 @@ in
       };
     }
     {
-      plugins.nui = {
-        enable = true;
-        autoLoad = true;
-      };
-    }
-    {
       extraPlugins = [ pkgs.vimPlugins.colorful-winsep-nvim ];
       extraConfigLua = ''
         require("colorful-winsep").setup({

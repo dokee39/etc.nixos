@@ -2,7 +2,6 @@
 
 {
   imports = [
-    ./mime.nix
     ./services/fcitx5
     ./services/downloads-sorter.nix
     ./services/pipewire.nix
@@ -10,7 +9,6 @@
     ./shell/clipse.nix
     ./shell/launcher.nix
     ./shell/noctalia.nix
-    ./theme/cursor.nix
     ./theme/fontconfig.nix
     ./theme/gtk-qt-theme.nix
     ./wm/niri
@@ -23,10 +21,17 @@
     ./apps/mpd
   ];
 
-  xdg.portal.extraPortals = with pkgs; [
-    xdg-desktop-portal-gtk
-    xdg-desktop-portal-gnome
-  ];
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplicationPackages = with pkgs; [
+      imv
+      mpv
+      google-chrome
+    ];
+    defaultApplications = {
+      "inode/directory" = [ "org.gnome.Nautilus.desktop" ];
+    };
+  };
 
   home.packages =
     (with pkgs; [
@@ -35,8 +40,6 @@
       brightnessctl
       pulsemixer
       hyprpicker
-
-      xwayland-satellite
 
       google-chrome
       pinta
