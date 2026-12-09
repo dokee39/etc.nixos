@@ -1,4 +1,4 @@
-{ pkgs, customPackages, ... }:
+{ config, pkgs, customPackages, ... }:
 
 {
   programs.direnv = {
@@ -21,6 +21,16 @@
         }
       fi
     '';
+  };
+
+  programs.go = {
+    enable = true;
+    package = null;
+    env = {
+      GOPATH = "${config.xdg.dataHome}/go";
+      GOMODCACHE = "${config.xdg.cacheHome}/go/mod";
+      GOBIN = config.xdg.binHome;
+    };
   };
 
   home.packages = with pkgs; [
