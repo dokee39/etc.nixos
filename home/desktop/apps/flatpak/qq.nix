@@ -4,50 +4,39 @@ let
   appId = sources.qq.appId;
   launcher = pkgs.writeShellApplication {
     name = "qq";
-    runtimeInputs = with pkgs; [ coreutils findutils inotify-tools flatpak ];
-    # HACK: prevent QQ from auto-updating itself at runtime.
+    runtimeInputs = with pkgs; [ coreutils findutils gnugrep flatpak ];
     text = ''
-      dir="$HOME/.var/app/com.qq.QQ/config/QQ/versions"
-      mkdir -p "$dir"
+      dir="$HOME/.var/app/${appId}/config/QQ/versions"
 
-      cleanup_once() {
-        find "$dir" -maxdepth 1 -type f -name '*.zip.zip' -delete
+      is_running() {
+        local running
+        running="$(flatpak ps --columns=application)" || return 0
+        grep -Fxq ${lib.escapeShellArg appId} <<< "$running"
       }
 
-      cleanup_once
-
-      exec {updates_fd}< <(exec inotifywait --monitor --quiet \
-        --event create --event moved_to --event close_write \
-        --format '%f' "$dir")
-      monitor_pid=$!
-
-      watch_updates() {
-        while IFS= read -r -u "$updates_fd" event; do
-          case "$event" in
-            *.zip.zip) cleanup_once ;;
-          esac
-        done
+      # Drop hot-updates while keeping versions/ writable for Flatpak upgrades.
+      cleanup_versions() {
+        if [[ -d "$dir" ]] && ! is_running; then
+          find "$dir" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+        fi
       }
 
-      watch_updates &
-      watcher_pid=$!
-      exec {updates_fd}<&-
+      cleanup_versions
+      trap cleanup_versions EXIT
 
-      # Either process may already have exited when QQ closes.
-      trap '
-        kill "$watcher_pid" "$monitor_pid" 2>/dev/null || true
-        wait "$watcher_pid" "$monitor_pid" 2>/dev/null || true
-      ' EXIT
-
-      flatpak run --user ${appId} "$@" &
-      qq_pid=$!
-      trap 'kill -INT "$qq_pid" 2>/dev/null || true; exit 130' INT
-      trap 'kill -TERM "$qq_pid" 2>/dev/null || true; exit 143' TERM
-
-      rc=0
-      wait "$qq_pid" || rc=$?
-      exit "$rc"
+      flatpak run --user ${lib.escapeShellArg appId} "$@"
     '';
+  };
+  desktopItem = pkgs.makeDesktopItem {
+    name = appId;
+    desktopName = "QQ";
+    exec = "${lib.getExe launcher} %U";
+    icon = appId;
+    categories = [ "Network" "InstantMessaging" ];
+    startupWMClass = "QQ";
+    extraConfig = {
+      X-Flatpak = appId;
+    };
   };
 in
 {
@@ -58,14 +47,7 @@ in
     overrides.${appId}.Context.filesystems = [ "xdg-pictures" ];
   };
 
-  xdg.desktopEntries.${appId} = {
-    name = "QQ";
-    exec = "${lib.getExe launcher} %U";
-    icon = appId;
-    categories = [ "Network" "InstantMessaging" ];
-    settings = {
-      StartupWMClass = "QQ";
-      X-Flatpak = appId;
-    };
-  };
+  # Shadow Flatpak's exported desktop entry via XDG_DATA_HOME.
+  xdg.dataFile."applications/${appId}.desktop".source =
+    "${desktopItem}/share/applications/${appId}.desktop";
 }
