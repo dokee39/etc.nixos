@@ -1,3 +1,7 @@
+# etc.nixos
+
+Personal NixOS configuration. The sections below cover building the installer ISO and setting up a new machine.
+
 ## Build installer ISO
 
 Build on any x86_64 Linux system with Nix:
@@ -131,7 +135,7 @@ On the new machine:
 
 ```bash
 ssh -T git@github.com
-git clone git@github.com:dokee39/terra.nixos.git ~/nixos-config
+git clone git@github.com:dokee39/etc.nixos.git ~/nixos-config
 sudo cp -a ~/nixos-config/. /etc/nixos/
 sudo chown -R "$USER":users /etc/nixos
 

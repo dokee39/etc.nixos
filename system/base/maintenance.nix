@@ -16,7 +16,7 @@ in {
   config = {
     system.autoUpgrade = {
       enable = cfg.autoUpgrade.enable;
-      flake = "github:dokee39/terra.nixos#${config.terra.hostName}";
+      flake = "github:dokee39/etc.nixos#${config.terra.hostName}";
       upgrade = false;
       operation = if cfg.autoUpgrade.mode == "boot" then "boot" else "switch";
       dates = "Sun 12:30";

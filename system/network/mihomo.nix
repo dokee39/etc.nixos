@@ -52,7 +52,7 @@
         --max-time 60 \
         --retry 5 \
         --retry-delay 10 \
-        "https://raw.githubusercontent.com/dokee39/terra.nixos/subscriptions/nixos.yaml.age" \
+        "https://raw.githubusercontent.com/dokee39/etc.nixos/subscriptions/nixos.yaml.age" \
         -o "$tmp/config.yaml.age"
 
       age --decrypt --identity /etc/ssh/ssh_host_ed25519_key \
