@@ -76,5 +76,11 @@
     "version": "v7.9-26.10.22",
     "url": "https://github.com/bahayonghang/MapleLXGWBright/releases/download/v7.9-26.10.22/MapleBright-MediumItalic.ttf",
     "hash": "sha256-IPjQHl49WI5XXifY4pOBqfkC2d+Fs/oJveh/jxeI5Uk="
+  },
+  "wanxiang-gram": {
+    "type": "binary",
+    "version": "20261208210910",
+    "url": "https://github.com/OrdChaos/RIME-LMDG.snapshot/releases/download/20261208210910/wanxiang-lts-zh-hans.gram",
+    "hash": "sha256-ne6fkTXkbdlTz9TSM9Vm2DnyRHc4UD1gRyEbIxPvi/Y="
   }
 }
