@@ -1,7 +1,7 @@
 { pkgs, lib, osConfig, inputs, sources, ... }:
 
 {
-  _module.args.customPackages = import ./packages {
+  _module.args.customPackages = import ../pkgs {
     inherit pkgs inputs sources;
   };
 

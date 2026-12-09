@@ -1,11 +1,6 @@
-{ lib, pkgs, inputs, osConfig, ... }:
+{ lib, pkgs, inputs, osConfig, customPackages, ... }:
 
 let
-  faster-jk = pkgs.vimUtils.buildVimPlugin {
-    pname = "faster-jk.nvim";
-    version = "unstable";
-    src = ./custom/faster-jk.nvim;
-  };
   beacon = pkgs.vimUtils.buildVimPlugin {
     pname = "beacon.nvim";
     version = "unstable-${inputs.beacon.lastModifiedDate}";
@@ -33,7 +28,7 @@ in
       extraConfigLua = "require('beacon').setup()";
     }
     {
-      extraPlugins = [ faster-jk ];
+      extraPlugins = [ customPackages.faster-jk-nvim ];
     }
     {
       plugins.better-escape = {

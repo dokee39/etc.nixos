@@ -1,4 +1,4 @@
-{ pkgs, lib, osConfig, ... }:
+{ pkgs, lib, osConfig, customPackages, ... }:
 
 {
   programs.yazi = {
@@ -17,7 +17,7 @@
       };
       piper = pkgs.yaziPlugins.piper;
       ranger-like = {
-        package = ./plugins/ranger-like.yazi;
+        package = customPackages.ranger-like-yazi;
         setup = true;
       };
     };

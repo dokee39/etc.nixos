@@ -86,8 +86,10 @@
   outputs = inputs: let
     lib = inputs.nixpkgs.lib;
     system = "x86_64-linux";
+    pkgs = inputs.nixpkgs.legacyPackages.${system};
 
     sources = builtins.fromJSON (builtins.readFile ./sources.json);
+    customPackages = import ./pkgs { inherit pkgs inputs sources; };
     mkHost = import ./hosts { inherit inputs sources; };
     hostNames = builtins.attrNames (
       lib.filterAttrs
@@ -99,7 +101,8 @@
   in {
     nixosConfigurations = lib.genAttrs hostNames mkHost;
 
-    packages.${system}.installer-iso =
-      installerSystem.config.system.build.isoImage;
+    packages.${system} = customPackages // {
+      installer-iso = installerSystem.config.system.build.isoImage;
+    };
   };
 }

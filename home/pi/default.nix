@@ -1,4 +1,4 @@
-{ pkgs, osConfig, inputs, ... }:
+{ pkgs, osConfig, inputs, customPackages, ... }:
 
 let
   pichat = pkgs.writeShellScriptBin "pichat" ''
@@ -11,8 +11,6 @@ let
   '';
 in
 {
-  imports = [ ./web-tool ];
-
   programs.pi-coding-agent = {
     enable = true;
     package = pkgs.pi-coding-agent.overrideAttrs (old: {
@@ -51,7 +49,7 @@ in
     };
   };
 
-  home.packages = [ pkgs.rtk pichat ];
+  home.packages = [ pkgs.rtk pichat customPackages.web-tool ];
 
   home.sessionVariables = {
     PI_SKIP_VERSION_CHECK  = "1";

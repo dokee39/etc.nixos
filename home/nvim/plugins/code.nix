@@ -1,11 +1,6 @@
-{ lib, pkgs, ... }:
+{ lib, pkgs, customPackages, ... }:
 
 let
-  repeatmove = pkgs.vimUtils.buildVimPlugin {
-    pname = "repeatmove.nvim";
-    version = "unstable";
-    src = ./custom/repeatmove.nvim;
-  };
   mkRaw = lib.nixvim.mkRaw;
 in
   lib.mkMerge [
@@ -83,7 +78,7 @@ in
       };
     }
     {
-      extraPlugins = [ repeatmove ];
+      extraPlugins = [ customPackages.repeatmove-nvim ];
       extraConfigLua = ''
         vim.keymap.del("n", "[l")
         vim.keymap.del("n", "]l")
