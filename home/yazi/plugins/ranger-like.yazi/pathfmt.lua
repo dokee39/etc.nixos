@@ -1,23 +1,6 @@
---- @since 25.2.13
+--- @since 26.8.15
 
-local function clone_parts(parts, suffix)
-  local out = {}
-
-  for i, part in ipairs(parts) do
-    out[i] = {
-      text = part.text,
-      dim = part.dim,
-    }
-  end
-
-  if suffix and suffix ~= "" then
-    out[#out + 1] = { text = suffix }
-  end
-
-  return out
-end
-
-local function store_parts(name)
+local function match_store(name)
   local hash, rest = name:match("^([0-9a-z]+)%-(.+)$")
   if not hash or #hash ~= 32 then
     return nil
@@ -35,7 +18,9 @@ local function store_parts(name)
   }
 end
 
-local function split_path(path)
+local M = {}
+
+function M.split_path(path)
   local out = {}
 
   for part in path:gmatch("[^/]+") do
@@ -45,19 +30,21 @@ local function split_path(path)
   return out
 end
 
-local function append_parts(out, parts, suffix)
-  local copied = clone_parts(parts, suffix)
-
-  for _, part in ipairs(copied) do
-    out[#out + 1] = part
+function M.store_parts(name, suffix)
+  local parts = match_store(name)
+  if not parts then
+    return nil
   end
+
+  if suffix and suffix ~= "" then
+    parts[#parts + 1] = { text = suffix }
+  end
+
+  return parts
 end
 
-local M = {}
-
-function M.parts(name, in_store, suffix)
-  local parts = in_store and store_parts(name) or nil
-  return clone_parts(parts or { { text = name } }, suffix)
+function M.parts(name, in_store)
+  return in_store and match_store(name) or { { text = name } }
 end
 
 function M.text(parts)
@@ -72,17 +59,23 @@ end
 
 function M.path(path)
   local out = {}
-  local parts = split_path(path)
+  local is_abs = path:sub(1, 1) == "/"
+  local parts = M.split_path(path)
   local i = 1
 
-  if path:sub(1, 1) == "/" then
+  if is_abs then
     out[#out + 1] = { text = "/" }
   end
 
-  if parts[1] == "nix" and parts[2] == "store" and parts[3] then
-    local collapsed = store_parts(parts[3])
+  if is_abs and parts[1] == "nix" and parts[2] == "store" and parts[3] then
+    local collapsed = match_store(parts[3])
     if collapsed then
-      append_parts(out, collapsed, #parts > 3 and "/" or "")
+      for _, part in ipairs(collapsed) do
+        out[#out + 1] = part
+      end
+      if #parts > 3 then
+        out[#out + 1] = { text = "/" }
+      end
       i = 4
     end
   end

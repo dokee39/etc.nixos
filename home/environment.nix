@@ -14,8 +14,6 @@
     VISUAL = "nvim";
     TERMINAL = "kitty";
 
-    RANGER_LOAD_DEFAULT_RC = "FALSE";
-
     SCONSFLAGS = "-j8";
     MAKEFLAGS = "-j";
   } // lib.optionalAttrs (

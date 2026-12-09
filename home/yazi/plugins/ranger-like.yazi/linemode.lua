@@ -1,121 +1,93 @@
---- @since 25.2.13
+--- @since 26.8.15
 
 local refresh_symlink_after_seconds = 1
+local max_cache_entries = 1024
 
-local function signature(cha)
-  return table.concat({
-    tostring(cha.is_dir),
-    tostring(cha.is_link),
-    tostring(cha.is_orphan),
-    tostring(cha.is_fifo),
-    tostring(cha.is_sock),
-    tostring(cha.is_char),
-    tostring(cha.is_block),
-    tostring(cha.len or ""),
-    tostring(cha.mtime or ""),
-  }, "|")
+local entries = {}
+local entry_count = 0
+local loading = {}
+
+local function mtime_key(mtime)
+  if not mtime then
+    return ""
+  end
+
+  -- Yazi 26.9.1 returns numeric seconds; upcoming versions return a Time userdata with `.unix`.
+  local raw = type(mtime) == "userdata" and mtime.unix or mtime
+  return tostring(raw)
 end
 
-local get_entry = ya.sync(function(state, url)
-  state.linemode_entries = state.linemode_entries or {}
-  return state.linemode_entries[url]
-end)
+local function dir_signature(cha)
+  return tostring(cha.is_link) .. "|" .. mtime_key(cha.mtime)
+end
 
--- Keep older async results from overwriting newer loads or prefetches.
-local begin_load = ya.sync(function(state, url, sig)
-  state.linemode_loading = state.linemode_loading or {}
-  state.linemode_latest = state.linemode_latest or {}
-
-  local loading = state.linemode_loading[url]
-  if loading and loading.sig == sig then
+local function is_fresh(entry, sig, is_link)
+  if not entry or entry.sig ~= sig then
     return false
   end
 
-  state.linemode_revision = (state.linemode_revision or 0) + 1
-  local revision = state.linemode_revision
-  state.linemode_loading[url] = { sig = sig, revision = revision }
-  state.linemode_latest[url] = revision
-  return true
-end)
-
-local finish_load = ya.sync(function(state, url, sig, text)
-  state.linemode_entries = state.linemode_entries or {}
-  state.linemode_loading = state.linemode_loading or {}
-  state.linemode_latest = state.linemode_latest or {}
-
-  local loading = state.linemode_loading[url]
-  if not loading or loading.sig ~= sig then
-    return
+  if not is_link then
+    return true
   end
 
-  state.linemode_loading[url] = nil
-  if state.linemode_latest[url] ~= loading.revision then
-    return
-  end
+  return os.time() - entry.refreshed_at < refresh_symlink_after_seconds
+end
 
-  state.linemode_latest[url] = nil
-  state.linemode_entries[url] = {
-    sig = sig,
-    text = text,
-    refreshed_at = ya.time(),
-  }
-
-  ui.render()
-end)
-
-local fail_load = ya.sync(function(state, url, sig)
-  state.linemode_loading = state.linemode_loading or {}
-  state.linemode_latest = state.linemode_latest or {}
-
-  local loading = state.linemode_loading[url]
-  if not loading or loading.sig ~= sig then
-    return
-  end
-
-  state.linemode_loading[url] = nil
-  if state.linemode_latest[url] == loading.revision then
-    state.linemode_latest[url] = nil
-  end
-end)
-
-local begin_prefetch = ya.sync(function(state, urls)
-  state.linemode_latest = state.linemode_latest or {}
-  state.linemode_revision = (state.linemode_revision or 0) + 1
-
-  local revision = state.linemode_revision
-  for _, url in ipairs(urls) do
-    state.linemode_latest[url] = revision
-  end
-
-  return revision
-end)
-
-local finish_prefetch = ya.sync(function(state, revision, items)
-  state.linemode_entries = state.linemode_entries or {}
-  state.linemode_loading = state.linemode_loading or {}
-  state.linemode_latest = state.linemode_latest or {}
-
-  local now = ya.time()
-
-  for _, item in ipairs(items) do
-    if state.linemode_latest[item.url] == revision then
-      local loading = state.linemode_loading[item.url]
-      if not loading or loading.revision < revision then
-        state.linemode_loading[item.url] = nil
-        state.linemode_latest[item.url] = nil
-        state.linemode_entries[item.url] = {
-          sig = item.sig,
-          text = item.text,
-          refreshed_at = now,
-        }
-      end
+local function put_entry(url, entry)
+  if not entries[url] then
+    if entry_count >= max_cache_entries then
+      entries = {}
+      entry_count = 0
     end
+    entry_count = entry_count + 1
   end
 
-  ui.render()
-end)
+  entries[url] = entry
+end
 
-local function render_target(cha, url, resolve)
+local function count_dir(url)
+  local files = fs.read_dir(url, { resolve = false })
+  return files and #files or nil
+end
+
+local function schedule_dir_load(url, sig, file_url, is_link)
+  if loading[url] == sig then
+    return
+  end
+
+  loading[url] = sig
+
+  ya.async(function()
+    local ok, count_or_err = pcall(count_dir, file_url)
+    local is_current = loading[url] == sig
+    if is_current then
+      loading[url] = nil
+    end
+
+    if not ok then
+      error(count_or_err, 0)
+    end
+
+    if not is_current then
+      return
+    end
+
+    local text = count_or_err and tostring(count_or_err) or "?"
+    if is_link then
+      text = "-> " .. text
+    end
+
+    put_entry(url, {
+      sig = sig,
+      text = text,
+      refreshed_at = os.time(),
+    })
+
+    ui.render()
+  end)
+end
+
+local function render_non_dir(cha)
   if cha.is_fifo then
     return "fifo"
   end
@@ -128,105 +100,48 @@ local function render_target(cha, url, resolve)
     return "dev"
   end
 
-  if cha.is_dir then
-    local files = fs.read_dir(url, { resolve = resolve })
-    return files and tostring(#files) or "?"
-  end
-
   return ya.readable_size(cha.len or 0)
 end
 
-local function render_text(url)
-  local cha = fs.cha(url)
-  if not cha then
-    return "?"
-  end
-
-  if not cha.is_link then
-    return render_target(cha, url, false)
-  end
-
-  if cha.is_orphan then
+local function render(file)
+  local cha = file.cha
+  if cha.is_dummy or cha.is_orphan then
     return ""
   end
 
-  local target = fs.cha(url, true)
-  if not target then
+  if not cha.is_dir then
+    local text = render_non_dir(cha)
+    return cha.is_link and ("-> " .. text) or text
+  end
+
+  if not file.url.spec.is_regular then
     return ""
   end
 
-  return "-> " .. render_target(target, url, true)
-end
-
-local function is_fresh(entry, sig, is_link)
-  if not entry or entry.sig ~= sig then
-    return false
-  end
-
-  if not is_link then
-    return true
-  end
-
-  return ya.time() - (entry.refreshed_at or 0) < refresh_symlink_after_seconds
-end
-
-local function schedule_load(url, sig, file_url)
-  if not begin_load(url, sig) then
-    return
-  end
-
-  ya.async(function()
-    local ok, text = pcall(render_text, file_url)
-    if ok then
-      finish_load(url, sig, text)
-    else
-      fail_load(url, sig)
-    end
-  end)
-end
-
-local M = {}
-
-function M.prefetch(cwd)
-  ya.async(function()
-    local files = fs.read_dir(cwd, { resolve = false })
-    if not files then
-      return
-    end
-
-    local urls = {}
-    for _, file in ipairs(files) do
-      urls[#urls + 1] = tostring(file.url)
-    end
-    local revision = begin_prefetch(urls)
-    local items = {}
-
-    for _, file in ipairs(files) do
-      local ok, text = pcall(render_text, file.url)
-      if ok then
-        items[#items + 1] = {
-          url = tostring(file.url),
-          sig = signature(file.cha),
-          text = text,
-        }
-      end
-    end
-
-    finish_prefetch(revision, items)
-  end)
-end
-
-function M.render(file)
   local url = tostring(file.url)
-  local sig = signature(file.cha)
-  local entry = get_entry(url)
+  local sig = dir_signature(cha)
+  local entry = entries[url]
 
-  if is_fresh(entry, sig, file.cha.is_link) then
+  if is_fresh(entry, sig, cha.is_link) then
     return entry.text
   end
 
-  schedule_load(url, sig, file.url)
+  schedule_dir_load(url, sig, file.url, cha.is_link)
   return entry and entry.text or ""
+end
+
+local setup_done = false
+local M = {}
+
+function M.setup()
+  if setup_done then
+    return
+  end
+  setup_done = true
+
+  function Linemode:ranger_like()
+    return render(self._file)
+  end
 end
 
 return M

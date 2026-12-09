@@ -1,17 +1,13 @@
---- @since 25.2.13
+--- @since 26.8.15
 
 local pathfmt = require("ranger-like.pathfmt")
 
-local function width_of(block)
-  if not block or block == "" then
-    return 0
+local function styled_sep(text, fg, bg)
+  local span = ui.Span(text):fg(fg)
+  if bg then
+    span = span:bg(bg)
   end
-
-  if type(block) == "string" then
-    return ui.Line(block):width()
-  end
-
-  return block:width()
+  return span
 end
 
 local function format_mtime(mtime)
@@ -19,7 +15,9 @@ local function format_mtime(mtime)
     return nil
   end
 
-  local time = math.floor(mtime)
+  -- Yazi 26.9.1 returns numeric seconds; upcoming versions return a Time userdata with `.unix`.
+  local raw = type(mtime) == "userdata" and mtime.unix or mtime
+  local time = math.floor(raw)
   if time <= 0 then
     return nil
   end
@@ -32,7 +30,7 @@ local function format_mtime(mtime)
 end
 
 local function user_group_info(h)
-  if ya.target_family() ~= "unix" then
+  if ya.target_family() ~= "unix" or h.cha.is_dummy then
     return nil
   end
 
@@ -48,6 +46,18 @@ local function user_group_info(h)
   }
 end
 
+local function render_mode(self, has_alt)
+  local mode = tostring(self._tab.mode):sub(1, 3):upper()
+  local style = self:style()
+  local main_bg = style.main:bg()
+
+  return ui.Line {
+    styled_sep(th.status.sep_left.open, main_bg, App.bg()),
+    ui.Span(" " .. mode .. " "):style(style.main),
+    styled_sep(th.status.sep_left.close, main_bg, has_alt and style.alt:bg() or nil),
+  }
+end
+
 local function render_user_group(self)
   local h = self._current.hovered
   if not h then
@@ -60,16 +70,28 @@ local function render_user_group(self)
   end
 
   local style = self:style()
-  local alt_bg = style.alt:bg()
   local user_color = info.user == "root" and "red" or "green"
 
   return ui.Line {
     ui.Span(" "):style(style.alt),
-    ui.Span(info.user):fg(user_color):bg(alt_bg),
+    ui.Span(info.user):style(style.alt):fg(user_color),
     ui.Span(":"):style(style.alt),
-    ui.Span(info.group):fg("green"):bg(alt_bg),
+    ui.Span(info.group):style(style.alt):fg("green"),
     ui.Span(" "):style(style.alt),
-    ui.Span(th.status.sep_left.close):fg(alt_bg),
+    styled_sep(th.status.sep_left.close, style.alt:bg()),
+  }
+end
+
+local function render_position(self, has_alt)
+  local cursor = self._current.cursor
+  local length = #self._current.files
+  local style = self:style()
+  local main_bg = style.main:bg()
+
+  return ui.Line {
+    styled_sep(th.status.sep_right.open, main_bg, has_alt and style.alt:bg() or nil),
+    ui.Span(string.format(" %2d/%-2d ", math.min(cursor + 1, length), length)):style(style.main),
+    styled_sep(th.status.sep_right.close, main_bg, App.bg()),
   }
 end
 
@@ -88,18 +110,18 @@ local function render_link_meta(h, max)
     return ""
   end
 
-  local target = h.link_to and tostring(h.link_to) or nil
+  local target = h.link_to and ui.printable(tostring(h.link_to)) or nil
   if not target or target == "" then
     return ""
   end
 
-  local arrow_width = width_of(" ->")
-  local prefix_width = width_of(" -> ")
+  local arrow_width = ui.width(" ->")
+  local prefix_width = ui.width(" -> ")
   if max < arrow_width then
     return ""
   end
 
-  if max < prefix_width then
+  if max <= prefix_width then
     return ui.Line {
       " ",
       ui.Span("->"):dim(),
@@ -115,54 +137,41 @@ local function render_link_meta(h, max)
     " ",
   }
 
-  if remain > 0 then
-    if width_of(target_text) <= remain then
-      append_parts(line, target_parts)
-    else
-      line[#line + 1] = ui.truncate(target_text, { max = remain, rtl = true })
-    end
+  if ui.width(target_text) <= remain then
+    append_parts(line, target_parts)
+  else
+    line[#line + 1] = ui.truncate(target_text, { max = remain, rtl = true })
   end
 
   return ui.Line(line)
 end
 
 local function render_stat_meta(h, max)
-  if max <= 0 then
+  if max <= 0 or h.cha.is_dummy then
+    return ""
+  end
+
+  local mtime = format_mtime(h.cha.mtime)
+  if not mtime then
     return ""
   end
 
   local nlink = ya.target_family() == "unix" and h.cha.nlink ~= nil and tostring(h.cha.nlink) or nil
-  local mtime = format_mtime(h.cha.mtime)
-  local candidates = {}
-
-  if nlink and mtime then
-    candidates[#candidates + 1] = ui.Line {
+  if nlink then
+    local full = ui.Line {
       " ",
       ui.Span(nlink):dim(),
       " ",
       mtime,
     }
-  end
-
-  if nlink then
-    candidates[#candidates + 1] = ui.Line {
-      " ",
-      ui.Span(nlink):dim(),
-    }
-  end
-
-  if mtime then
-    candidates[#candidates + 1] = " " .. mtime
-  end
-
-  for _, candidate in ipairs(candidates) do
-    if width_of(candidate) <= max then
-      return candidate
+    if ui.width(full) <= max then
+      return full
     end
   end
 
-  if mtime and max > 1 then
-    return " " .. ui.truncate(mtime, { max = max - 1, rtl = true })
+  local mtime_only = " " .. mtime
+  if ui.width(mtime_only) <= max then
+    return mtime_only
   end
 
   return ""
@@ -182,125 +191,84 @@ local function render_meta(self, max)
 end
 
 local function collect_blocks(self)
+  local user_group = render_user_group(self)
+  local percent = self:percent()
+  local user_group_width = ui.width(user_group)
+  local percent_width = ui.width(percent)
+  local mode_has_alt = user_group_width > 0
+  local position_has_alt = percent_width > 0
+
   local blocks = {
-    mode = self:mode(),
-    user_group = render_user_group(self),
+    mode = render_mode(self, mode_has_alt),
+    mode_has_alt = mode_has_alt,
+    user_group = user_group,
     perm = self:perm(),
-    percent = self:percent(),
-    position = self:position(),
+    percent = percent,
+    position = render_position(self, position_has_alt),
+    position_has_alt = position_has_alt,
+    user_group_width = user_group_width,
+    percent_width = percent_width,
   }
 
-  blocks.mode_width = width_of(blocks.mode)
-  blocks.user_group_width = width_of(blocks.user_group)
-  blocks.perm_width = width_of(blocks.perm)
-  blocks.percent_width = width_of(blocks.percent)
-  blocks.position_width = width_of(blocks.position)
+  blocks.mode_width = ui.width(blocks.mode)
+  blocks.perm_width = ui.width(blocks.perm)
+  blocks.position_width = ui.width(blocks.position)
 
   return blocks
-end
-
-local function join_line(parts)
-  local out = {}
-
-  for _, part in ipairs(parts) do
-    if part and part ~= "" then
-      out[#out + 1] = part
-    end
-  end
-
-  return ui.Line(out)
 end
 
 local function visible_blocks(blocks, total)
   local show = {
     mode = true,
-    user_group = true,
-    perm = true,
-    percent = true,
-    position = true,
+    user_group = blocks.user_group_width > 0,
+    perm = blocks.perm_width > 0,
+    percent = blocks.percent_width > 0,
+    position = blocks.position_width > 0,
   }
 
-  local function fixed()
-    local width = 0
+  local width = blocks.mode_width
+    + blocks.user_group_width
+    + blocks.perm_width
+    + blocks.percent_width
+    + blocks.position_width
 
-    if show.mode then
-      width = width + blocks.mode_width
+  local drop_order = {
+    { key = "perm", width = blocks.perm_width },
+    { key = "user_group", width = blocks.user_group_width },
+    { key = "percent", width = blocks.percent_width },
+    { key = "position", width = blocks.position_width },
+    { key = "mode", width = blocks.mode_width },
+  }
+
+  for _, item in ipairs(drop_order) do
+    if width <= total then
+      break
     end
-    if show.user_group then
-      width = width + blocks.user_group_width
+    if show[item.key] then
+      show[item.key] = false
+      width = width - item.width
     end
-    if show.perm then
-      width = width + blocks.perm_width
-    end
-    if show.percent then
-      width = width + blocks.percent_width
-    end
-    if show.position then
-      width = width + blocks.position_width
-    end
-
-    return width
   end
 
-  if fixed() <= total then
-    return show
-  end
-
-  show.perm = false
-  if fixed() <= total then
-    return show
-  end
-
-  show.user_group = false
-  if fixed() <= total then
-    return show
-  end
-
-  show.percent = false
-  if fixed() <= total then
-    return show
-  end
-
-  show.position = false
-  if fixed() <= total then
-    return show
-  end
-
-  show.mode = false
-  return show
+  return show, width
 end
 
 local function build_plan(self)
   local blocks = collect_blocks(self)
-  local show = visible_blocks(blocks, self._area.w)
+  local show, fixed = visible_blocks(blocks, self._area.w)
 
-  local fixed = 0
-  if show.mode then
-    fixed = fixed + blocks.mode_width
-  end
-  if show.user_group then
-    fixed = fixed + blocks.user_group_width
-  end
-  if show.perm then
-    fixed = fixed + blocks.perm_width
-  end
-  if show.percent then
-    fixed = fixed + blocks.percent_width
-  end
-  if show.position then
-    fixed = fixed + blocks.position_width
-  end
-
-  local meta = render_meta(self, self._area.w - fixed)
+  local has_right = show.perm or show.percent or show.position
+  local gap = has_right and 1 or 0
+  local meta = render_meta(self, self._area.w - fixed - gap)
 
   local left = {}
   if show.mode then
-    left[#left + 1] = blocks.mode
+    left[#left + 1] = show.user_group == blocks.mode_has_alt and blocks.mode or render_mode(self, show.user_group)
   end
   if show.user_group then
     left[#left + 1] = blocks.user_group
   end
-  if meta and meta ~= "" then
+  if meta ~= "" then
     left[#left + 1] = meta
   end
 
@@ -312,20 +280,29 @@ local function build_plan(self)
     right[#right + 1] = blocks.percent
   end
   if show.position then
-    right[#right + 1] = blocks.position
+    right[#right + 1] = show.percent == blocks.position_has_alt and blocks.position or render_position(self, show.percent)
   end
 
-  return join_line(left), join_line(right)
+  return {
+    left = ui.Line(left),
+    right = ui.Line(right),
+  }
+end
+
+local function get_plan(self)
+  if not self._ranger_plan then
+    self._ranger_plan = build_plan(self)
+  end
+
+  return self._ranger_plan
 end
 
 local function render_left(self)
-  local left = build_plan(self)
-  return left
+  return get_plan(self).left
 end
 
 local function render_right(self)
-  local _, right = build_plan(self)
-  return right
+  return get_plan(self).right
 end
 
 local setup_done = false

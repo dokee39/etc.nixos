@@ -11,19 +11,16 @@
     shellWrapperName = "y";
 
     plugins = {
-      git = pkgs.yaziPlugins.git;
+      git = {
+        package = pkgs.yaziPlugins.git;
+        setup = true;
+      };
       piper = pkgs.yaziPlugins.piper;
-      mime-ext = pkgs.yaziPlugins.mime-ext;
+      ranger-like = {
+        package = ./plugins/ranger-like.yazi;
+        setup = true;
+      };
     };
-
-    initLua = ''
-      require("git"):setup()
-
-      require("ranger-like"):setup()
-      function Linemode:ranger_like()
-        return require("ranger-like"):render(self._file)
-      end
-    '';
 
     keymap = let
       shellPkg = osConfig.users.users.${osConfig.terra.userName}.shell or pkgs.bashInteractive;
@@ -57,12 +54,6 @@
             url = "*/";
             run = "git";
           }
-          {
-            group = "mime";
-            url = "remote://*";
-            run = "mime-ext.remote";
-            prio = "high";
-          }
         ];
 
         prepend_previewers = [
@@ -87,7 +78,6 @@
     theme = {
       mgr = {
         border_symbol = " ";
-        symlink_target.fg = "cyan";
       };
 
       tabs = {
@@ -109,10 +99,27 @@
       };
 
       filetype.rules = [
+        # dummy
+        { url = "*"; is = "dummy"; fg = "red"; dim = true; }
+        { url = "*/"; is = "dummy"; fg = "red"; dim = true; }
+
+        # vfs
+        { mime = "vfs/{absent,stale}"; fg = "darkgray"; }
+
+        # filekinds
+        { url = "*"; is = "orphan"; fg = "red"; dim = true; }
+        { url = "*/"; is = "orphan"; fg = "red"; dim = true; }
+        { url = "*"; is = "link"; fg = "cyan"; }
+        { url = "*/"; is = "link"; fg = "cyan"; }
+        { url = "*"; is = "sock"; fg = "red"; bold = true; }
+        { url = "*"; is = "block"; fg = "yellow"; bold = true; }
+        { url = "*"; is = "char"; fg = "yellow"; bold = true; }
+        { url = "*"; is = "fifo"; fg = "yellow"; }
+
         # build by exact filename
         { url = "**/README*"; fg = "yellow"; bold = true; underline = true; }
         {
-          url = "**/{Brewfile,bsconfig.json,BUILD,BUILD.bazel,build.gradle,build.sbt,build.xml,Cargo.toml,CMakeLists.txt,composer.json,configure,Containerfile,Dockerfile,Earthfile,flake.nix,Gemfile,GNUmakefile,Gruntfile.coffee,Gruntfile.js,jsconfig.json,Justfile,justfile,Makefile,makefile,meson.build,mix.exs,package.json,Pipfile,PKGBUILD,Podfile,pom.xml,Procfile,pyproject.toml,Rakefile,RoboFile.php,SConstruct,tsconfig.json,Vagrantfile,webpack.config.cjs,webpack.config.js,WORKSPACE}";
+          url = "**/{Brewfile,bsconfig.json,BUILD,BUILD.bazel,build.gradle,build.sbt,build.xml,Cargo.toml,CMakeLists.txt,composer.json,configure,Containerfile,Dockerfile,Earthfile,flake.nix,Gemfile,GNUmakefile,Gruntfile.coffee,Gruntfile.js,jsconfig.json,Justfile,Makefile,meson.build,mix.exs,package.json,Pipfile,PKGBUILD,Podfile,pom.xml,Procfile,pyproject.toml,Rakefile,RoboFile.php,SConstruct,tsconfig.json,Vagrantfile,webpack.config.cjs,webpack.config.js,WORKSPACE}";
           fg = "yellow"; bold = true; underline = true;
         }
         { url = "**/*.ninja"; fg = "yellow"; bold = true; underline = true; }
@@ -170,42 +177,25 @@
         }
 
         # MIME-first buckets
-        { mime = "image/*"; fg = "magenta"; }
-        { mime = "video/*"; fg = "magenta"; bold = true; }
-        { mime = "audio/*"; fg = "cyan"; }
-        { mime = "message/rfc822"; fg = "green"; }
+        { mime = "**/image/*"; fg = "magenta"; }
+        { mime = "**/video/*"; fg = "magenta"; bold = true; }
+        { mime = "**/audio/*"; fg = "cyan"; }
+        { mime = "**/message/rfc822"; fg = "green"; }
         {
-          mime = "application/{pdf,rtf,msword,vnd.ms-*,vnd.openxmlformats-officedocument.*,vnd.oasis.opendocument.*}";
+          mime = "**/application/{pdf,rtf,msword,ms-excel*,ms-powerpoint*,ms-word*,openxmlformats-officedocument.*,oasis.opendocument.*}";
           fg = "green";
         }
         {
-          mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}";
+          mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}";
           fg = "red";
         }
 
-        # vfs
-        { mime = "vfs/{absent,stale}"; fg = "darkgray"; }
-
-        # filekinds
-        { url = "*"; is = "orphan"; fg = "red"; dim = true; }
-        { url = "*/"; is = "orphan"; fg = "red"; dim = true; }
-        { url = "*"; is = "link"; fg = "cyan"; }
-        { url = "*/"; is = "link"; fg = "cyan"; }
-        { url = "*"; is = "sock"; fg = "red"; bold = true; }
-        { url = "*"; is = "block"; fg = "yellow"; bold = true; }
-        { url = "*"; is = "char"; fg = "yellow"; bold = true; }
-        { url = "*"; is = "fifo"; fg = "yellow"; }
+        # executable
         { url = "*"; is = "exec"; fg = "green"; bold = true; }
-
-        # dummy
-        { url = "*"; is = "dummy"; fg = "red"; dim = true; }
-        { url = "*/"; is = "dummy"; fg = "red"; dim = true; }
 
         # fallback directory
         { url = "*/"; fg = "blue"; bold = true; }
       ];
     };
   };
-
-  xdg.configFile."yazi/plugins/ranger-like.yazi".source = ./plugins/ranger-like.yazi;
 }

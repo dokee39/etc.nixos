@@ -1,4 +1,4 @@
---- @since 25.2.13
+--- @since 26.8.15
 
 local header = require("ranger-like.header")
 local linemode = require("ranger-like.linemode")
@@ -14,31 +14,8 @@ function M:setup()
   setup_done = true
 
   header.setup()
+  linemode.setup()
   status.setup()
-
-  local function refresh()
-    local cwd = cx.active.current.cwd
-    if not cwd then
-      return
-    end
-
-    linemode.prefetch(cwd)
-  end
-
-  ps.sub("cd", refresh)
-
-  ps.sub("load", function(args)
-    local cwd = cx.active.current.cwd
-    if not cwd or tostring(args.url) ~= tostring(cwd) then
-      return
-    end
-
-    refresh()
-  end)
-end
-
-function M:render(file)
-  return linemode.render(file)
 end
 
 return M
