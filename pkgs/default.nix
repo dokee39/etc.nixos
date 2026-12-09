@@ -30,13 +30,13 @@ in {
   faster-jk-nvim = pkgs.vimUtils.buildVimPlugin {
     pname = "faster-jk.nvim";
     version = "unstable";
-    src = ./vim-plugins/faster-jk.nvim;
+    src = ./nvim-plugins/faster-jk.nvim;
   };
 
   repeatmove-nvim = pkgs.vimUtils.buildVimPlugin {
     pname = "repeatmove.nvim";
     version = "unstable";
-    src = ./vim-plugins/repeatmove.nvim;
+    src = ./nvim-plugins/repeatmove.nvim;
   };
 
   ranger-like-yazi = pkgs.yaziPlugins.mkYaziPlugin {
