@@ -55,8 +55,8 @@ in {
       "/home/${userName}/.transmission"
       "/run"
     ];
-    # HACK: nixpkgs misses wantedBy on transmission-setup, so it never runs.
-    systemd.services.transmission-setup.wantedBy = [ "transmission.service" ];
+    # HACK: nixpkgs misses requiredBy on transmission-setup, so it never runs.
+    systemd.services.transmission-setup.requiredBy = [ "transmission.service" ];
 
     virtualisation.oci-containers.containers.peerbanhelper = {
       image = "docker.io/ghostchu/peerbanhelper:latest";

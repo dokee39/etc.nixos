@@ -3,9 +3,6 @@
 {
   programs.zellij = {
     enable = true;
-    enableBashIntegration = false;
-    enableZshIntegration = false;
-    enableFishIntegration = false;
 
     themes = {
       rose-pine = builtins.readFile "${inputs.rose-pine-zellij}/dist/rose-pine.kdl";

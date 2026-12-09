@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, ... }:
 
 {
   programs.rmpc.enable = true;
@@ -19,17 +19,7 @@
     '';
   };
 
-  systemd.user.services.mpd-mpris = {                                        
-    Unit = {                                                                 
-      Description = "MPRIS bridge for MPD";                                  
-      After = [ "mpd.service" ];                                             
-    };                                                                       
-                                                                            
-    Service = {                                                              
-      ExecStart = "${pkgs.mpd-mpris}/bin/mpd-mpris";                         
-      Restart = "on-failure";                                                
-    };                                                                       
-                                                                            
-    Install.WantedBy = [ "default.target" ];                                 
-  };
+  services.mpd-mpris.enable = true;
+  # HACK: home-manager checks host == "" while host defaults to null, skipping mpd ordering.
+  systemd.user.services.mpd-mpris.Unit.After = [ "mpd.service" ];
 }

@@ -6,28 +6,21 @@
     impala
   ];
 
-  # HACK: ARP flux between same-subnet NICs breaks interface-bound connections.
+  # Prevent ARP flux between same-subnet NICs from breaking interface-bound connections.
   boot.kernel.sysctl = {
     "net.ipv4.conf.all.arp_ignore" = 1;
     "net.ipv4.conf.all.arp_announce" = 2;
   };
 
   networking = {
-    useDHCP = false;
-
     networkmanager = {
       enable = true;
       wifi.backend = "iwd";
-      dns = "systemd-resolved";
-      dhcp = "internal";
     };
 
     modemmanager.enable = false;
 
-    wireless.iwd = {
-      enable = true;
-      settings.Settings.AutoConnect = true;
-    };
+    wireless.iwd.settings.Settings.AutoConnect = true;
 
     firewall.trustedInterfaces = [ "tun0" ];
   };

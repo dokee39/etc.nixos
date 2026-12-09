@@ -137,7 +137,7 @@ in {
     };
 
     xdg.portal = {
-      enable = lib.mkForce true;
+      enable = true;
       xdgOpenUsePortal = true;
       extraPortals = with pkgs; [
         xdg-desktop-portal-gtk
@@ -153,7 +153,6 @@ in {
       alsa.enable = true;
       alsa.support32Bit = true;
       pulse.enable = true;
-      wireplumber.enable = true;
     };
 
     services.dbus.implementation = "broker";

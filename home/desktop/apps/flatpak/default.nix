@@ -12,13 +12,9 @@ in
     ./wechat.nix
   ];
 
-  services.flatpak.restartOnFailure = {
-    enable = true;
-    restartDelay = "30s";
-  };
+  services.flatpak.restartOnFailure.restartDelay = "30s";
 
   systemd.user.services.flatpak-managed-install = {
-    Install.WantedBy = lib.mkForce [ ];
     Unit = {
       After = lib.mkForce [ ];
       # Let the activation hook handle restarts without blocking Home Manager.
@@ -33,7 +29,7 @@ in
 
   # HACK: nix-flatpak blocks activation on downloads; schedule synchronization asynchronously.
   home.activation.flatpak-managed-install = lib.mkForce (lib.hm.dag.entryAfter [ "reloadSystemd" ] ''
-    if ${config.systemd.user.systemctlPath} is-system-running -q; then
+    if ${systemctl} show-environment >/dev/null 2>&1; then
       # A glob allows reset-failed to succeed when the unit is not loaded.
       run ${systemctl} reset-failed 'flatpak-managed-install.*' &&
         run ${systemctl} restart --no-block flatpak-managed-install.service ||
@@ -50,12 +46,20 @@ in
   };
 
   # HACK: sandbox XDG_CONFIG_HOME fontconfig is empty, dropping host fontconfig rules.
-  # Delete stale app conf.d files manually when host rules are removed or renamed.
   home.activation.flatpak-fontconfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     for app in ${lib.concatStringsSep " " appIds}; do
       dst="$HOME/.var/app/$app/config/fontconfig/conf.d"
-      $DRY_RUN_CMD install -d "$dst"
-      $DRY_RUN_CMD cp -fL "$HOME"/.config/fontconfig/conf.d/*.conf "$dst"
+      run install -d "$dst"
+      for stale in "$dst"/*-hm-*.conf; do
+        if [[ -e "$stale" || -L "$stale" ]]; then
+          run rm -f "$stale"
+        fi
+      done
+      for conf in "$HOME"/.config/fontconfig/conf.d/*.conf; do
+        if [[ -e "$conf" && "''${conf##*/}" != "10-hm-fonts.conf" ]]; then
+          run cp -fL "$conf" "$dst/"
+        fi
+      done
     done
   '';
 }

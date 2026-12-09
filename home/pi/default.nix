@@ -13,15 +13,18 @@ in
 {
   programs.pi-coding-agent = {
     enable = true;
-    package = pkgs.pi-coding-agent.overrideAttrs (old: {
-      # HACK: FXXK GOOGLE
-      patches = (old.patches or [ ]) ++ [ ./system-prompt.patch ];
-      nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.makeWrapper ];
-      postFixup = old.postFixup + ''
-        wrapProgramShell $out/bin/pi \
-          --run 'export CLIPROXYAPI_API_KEY="$(<${osConfig.age.secrets.cliproxyapi-api-key.path})"'
+    package = pkgs.symlinkJoin {
+      inherit (pkgs.pi-coding-agent) meta pname version;
+      name = "${pkgs.pi-coding-agent.pname}-${pkgs.pi-coding-agent.version}";
+      paths = [ pkgs.pi-coding-agent ];
+      preferLocalBuild = true;
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/pi \
+        --run 'export CLIPROXYAPI_API_KEY="$(<${osConfig.age.secrets.cliproxyapi-api-key.path})"'
       '';
-    });
+    };
+
     extraPackages = [ pkgs.nodejs ];
 
     settings = {
@@ -51,10 +54,6 @@ in
 
   home.packages = [ pkgs.rtk pichat customPackages.web-tool ];
 
-  home.sessionVariables = {
-    PI_SKIP_VERSION_CHECK  = "1";
-  };
-
   home.file.".pi/agent/APPEND_SYSTEM.md".source = ./APPEND_SYSTEM.md;
   home.file.".pi/agent/prompts" = {
     source = ./prompts;
@@ -74,6 +73,7 @@ in
 
   '' + builtins.readFile "${inputs.readable-ai-writing}/自然语言写作规则.md";
 
+  home.file.".pi/agent/extensions/system-prompt.ts".source = ./extensions/system-prompt.ts;
   home.file.".pi/agent/extensions/web-tools.ts".source = ./extensions/web-tools.ts;
   home.file.".pi/agent/extensions/notify.ts".source = ./extensions/notify.ts;
 }

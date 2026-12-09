@@ -3,18 +3,8 @@
 {
   programs.kitty = {
     enable = true;
-    package = pkgs.kitty.overrideAttrs (o: {
-      postInstall = (o.postInstall or "") + ''
-        substituteInPlace $out/share/applications/kitty.desktop \
-          --replace-fail "Icon=kitty" "Icon=${config.xdg.configHome}/kitty/kitty.app.png"
-      '';
-    });
 
     themeFile = "rose-pine-moon";
-
-    shellIntegration = {
-      enableFishIntegration = true;
-    };
 
     font = {
       name = "MapleBright";
@@ -39,4 +29,10 @@
   };
 
   xdg.configFile."kitty/kitty.app.png".source = ./kitty-icon.png;
+  # Shadow kitty's desktop entry via XDG_DATA_HOME instead of rebuilding pkgs.kitty.
+  xdg.dataFile."applications/kitty.desktop".source =
+    pkgs.runCommand "kitty.desktop" { } ''
+      substitute ${pkgs.kitty}/share/applications/kitty.desktop $out \
+        --replace-fail "Icon=kitty" "Icon=${config.xdg.configHome}/kitty/kitty.app.png"
+    '';
 }

@@ -2,15 +2,10 @@
 
 {
   config = {
-    virtualisation = {
-      containers.enable = true;
-      podman = {
-        enable = true;
-        dockerCompat = true;
-        defaultNetwork.settings.dns_enabled = true;
-      };
-
-      oci-containers.backend = "podman";
+    virtualisation.podman = {
+      enable = true;
+      dockerCompat = true;
+      defaultNetwork.settings.dns_enabled = true;
     };
 
     users.users.${config.terra.userName}.extraGroups = [ "podman" ];
