@@ -7,17 +7,19 @@
     silent = true;
 
     stdlib = ''
-      use_devflake() {
-        use flake "$@"
+      if declare -F use_flake >/dev/null && ! declare -F _orig_use_flake >/dev/null; then
+        eval "_orig_$(declare -f use_flake)"
+        use_flake() {
+          _orig_use_flake "$@" || return $?
 
-        local name=''${1##*#}
+          local name="default"
+          if [[ ''${1:-} == *#* && -n ''${1##*#} ]]; then
+            name=''${1##*#}
+          fi
 
-        if [ -z "$1" ] || [ "$name" = "$1" ]; then
-          name=default
-        fi
-
-        export DEVSHELL_NAME=$name
-      }
+          export DEVSHELL_NAME=$name
+        }
+      fi
     '';
   };
 

@@ -14,38 +14,40 @@
     '';
 
     functions = {
+      nix = ''
+        if test "$argv[1]" = shell; or test "$argv[1] $argv[2]" = "env shell"
+          NIX_ENV_SHELL=1 command nix $argv
+        else
+          command nix $argv
+        end
+      '';
+
       fish_greeting = ''
         echo
         printf "Welcome to "
         set_color --bold blue
-        if set -q IN_NIX_SHELL
-          printf 'Nix Shell'
-        else if test "$SHLVL" -gt 1; and string match -qr '^/nix/store/' -- $PATH[1]
-          printf 'Nix Shell'
-        else
-          printf "NixOS"
-        end
+        printf "NixOS"
         set_color normal
         printf "!\n\n"
       '';
 
       fish_right_prompt = ''
+        set -l printed 0
+
         if set -q DEVSHELL_NAME
           set_color --bold yellow
           printf "[dev#%s]" $DEVSHELL_NAME
           set_color normal
-        else if set -q IN_NIX_SHELL
+          set printed 1
+        else if set -q IN_NIX_SHELL; or set -q NIX_ENV_SHELL
           set_color --bold blue
           printf "[nix shell]"
           set_color normal
-        else if test "$SHLVL" -gt 1; and string match -qr "^/nix/store/" -- $PATH[1]
-          set_color --bold blue
-          printf "[nix shell]"
-          set_color normal
+          set printed 1
         end
 
-        if set -q SSH_CONNECTION; or set -q SSH_TTY
-          printf " "
+        if set -q SSH_CONNECTION
+          test $printed -eq 1; and printf " "
           set_color --bold green
           printf "[ssh]"
           set_color normal
