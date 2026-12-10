@@ -25,6 +25,7 @@ in {
     (b   "Mod+R"       { spawn = [ "fuzzel" ]; })
     (b   "Mod+E"       { spawn = [ "nautilus" "--new-window" ]; })
     (b   "Mod+P"       { spawn = kittyPopup "clipse"; })
+    (b   "Mod+S"       { spawn = [ "clip-tts" ]; })
     (b   "Mod+M"       { spawn = kittyPopup "rmpc"; })
     (b   "Mod+N"       { spawn = [ "noctalia" "msg" "bar-toggle" ]; })
     (b   "Mod+Shift+P" { spawn = [ "hyprpicker" "-a" ]; })

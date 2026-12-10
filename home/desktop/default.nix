@@ -7,6 +7,7 @@
     ./services/pipewire.nix
     ./services/syncthing.nix
     ./shell/clipse.nix
+    ./shell/clip-tts.nix
     ./shell/launcher.nix
     ./shell/noctalia.nix
     ./theme/fontconfig.nix
