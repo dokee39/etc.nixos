@@ -30,7 +30,8 @@
     smartcase = true; # but make it case sensitive if an uppercase is entered
 
     # other
-    clipboard = "unnamedplus"; # use system clipboard
+    # Leave empty over SSH so Neovim auto-enables OSC 52 without prompting on paste.
+    clipboard = lib.nixvim.mkRaw ''vim.env.SSH_CONNECTION and "" or "unnamedplus"'';
     completeopt = "menuone,noselect";
     mouse = "a"; # allow the mouse to be used in Nvim
     exrc = true; # .nvim.lua
