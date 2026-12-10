@@ -44,29 +44,17 @@
       api-keys.gemini = [
         {
           name = "google-ai-studio";
-          priority = -100;
-          keys = [ { api-key._secret = config.age.secrets.google-ai-studio-api-key.path; } ];
-          models = [
-            {
-              name = "gemini-4-hydrogen";
-              alias = "flash";
-            }
-            {
-              name = "gemini-4-neon";
-              max-context-length = 1048576;
-              thinking.levels = [ "low" "medium" "high" "xhigh" ];
-            }
-          ];
-        }
-        {
-          name = "google-ai-studio-translate";
           priority = 50;
           keys = [ { api-key._secret = config.age.secrets.google-ai-studio-api-key.path; } ];
-          prefix = "kiss";
           models = [
             {
               name = "gemini-4-hydrogen";
               alias = "translate";
+              max-context-length = 1048576;
+            }
+            {
+              name = "gemini-4-neon";
+              max-context-length = 1048576;
             }
           ];
         }
@@ -80,6 +68,18 @@
           }
           {
             name = "gpt-6-luna";
+            alias = "translate";
+            fork = true;
+          }
+        ];
+        devin = [
+          {
+            name = "devin/swe-2-1";
+            alias = "flash";
+            fork = true;
+          }
+          {
+            name = "devin/gemini-4-hydrogen";
             alias = "translate";
             fork = true;
           }
