@@ -15,6 +15,8 @@ in
   services.flatpak.restartOnFailure.restartDelay = "30s";
 
   systemd.user.services.flatpak-managed-install = {
+    # Avoid synchronous starts via default.target.
+    Install.WantedBy = lib.mkForce [ ];
     Unit = {
       After = lib.mkForce [ ];
       # Let the activation hook handle restarts without blocking Home Manager.
