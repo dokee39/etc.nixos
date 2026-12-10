@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   options.terra.hardware.hasBattery = lib.mkOption {
@@ -27,6 +27,8 @@
       enable = true;
       settings.disabled_deadzones = 1;
     };
+
+    services.udev.packages = [ pkgs.platformio-core.udev ];
 
     services.udisks2 = {
       enable = true;

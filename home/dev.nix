@@ -50,6 +50,10 @@
     clippy
     rust-analyzer
 
+    # Embedded
+    probe-rs-tools
+    tio
+
     # Other
     lua5_4
     typst

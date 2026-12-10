@@ -33,7 +33,7 @@ in {
         "power"
         "audio"
         "video"
-        "uucp"
+        "dialout"
         "input"
         "i2c"
       ];
