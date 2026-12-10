@@ -7,4 +7,5 @@ in {
   "cliproxyapi-panel-key.age".publicKeys = keys.all;
   "deepseek-api-key.age".publicKeys = keys.all;
   "google-ai-studio-api-key.age".publicKeys = keys.all;
+  "brave-api-key.age".publicKeys = keys.all;
 }

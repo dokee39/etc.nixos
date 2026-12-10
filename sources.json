@@ -37,14 +37,6 @@
     "rev": "v1.0.0",
     "hash": "sha256-z7BvAJp6C+8JyqoFcNZRPvFxatPMqDz9ajdpIBZZ8I0="
   },
-  "duckduckgo-mcp-server": {
-    "type": "source",
-    "version": "v0.7.0",
-    "owner": "nickclyde",
-    "repo": "duckduckgo-mcp-server",
-    "rev": "v0.7.0",
-    "hash": "sha256-wI6Q4lBZYzU4VORLwGZowv8D5UfhKaMeqBIQ7u6eRxc="
-  },
   "aegisub": {
     "type": "source",
     "version": "migration06-01",

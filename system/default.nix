@@ -41,6 +41,12 @@ in {
       openssh.authorizedKeys.keys = sshKeys.users;
     };
 
+    age.secrets.brave-api-key = {
+      file = ../secrets/brave-api-key.age;
+      owner = cfg.userName;
+      mode = "0400";
+    };
+
     time.timeZone = "Asia/Shanghai";
     i18n.defaultLocale = "en_GB.UTF-8";
   };

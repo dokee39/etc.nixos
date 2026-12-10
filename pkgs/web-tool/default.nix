@@ -1,14 +1,24 @@
-{ pkgs, duckduckgo-mcp-server }:
+{ pkgs }:
 
-pkgs.python3Packages.buildPythonApplication {
+let
+  python = pkgs.python3.withPackages (ps: with ps; [
+    curl-cffi
+    trafilatura
+  ]);
+in
+pkgs.stdenvNoCC.mkDerivation {
   pname = "web-tool";
   version = "0.1.0";
   src = ./.;
-  pyproject = true;
-  build-system = [ pkgs.python3Packages.hatchling ];
-  dependencies = [
-    duckduckgo-mcp-server
-    pkgs.python3Packages.curl-cffi
-    pkgs.python3Packages.trafilatura
-  ];
+  dontBuild = true;
+  nativeBuildInputs = [ pkgs.makeWrapper ];
+
+  installPhase = ''
+    mkdir -p $out/bin $out/libexec/web-tool
+    cp cli.py filter_utils.py $out/libexec/web-tool/
+    makeWrapper ${python}/bin/python3 $out/bin/web-tool \
+      --set PYTHONNOUSERSITE true \
+      --set PYTHONPATH $out/libexec/web-tool \
+      --add-flags $out/libexec/web-tool/cli.py
+  '';
 }

@@ -9,6 +9,18 @@ let
        --append-system-prompt ${./chat-instruction.md} \
        "''${args[@]}"
   '';
+
+  web-tool = pkgs.symlinkJoin {
+    inherit (customPackages.web-tool) pname version;
+    name = "${customPackages.web-tool.pname}-${customPackages.web-tool.version}";
+    paths = [ customPackages.web-tool ];
+    preferLocalBuild = true;
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/web-tool \
+        --set-default BRAVE_API_KEY_FILE ${osConfig.age.secrets.brave-api-key.path}
+    '';
+  };
 in
 {
   programs.pi-coding-agent = {
@@ -52,7 +64,7 @@ in
     };
   };
 
-  home.packages = [ pkgs.rtk pichat customPackages.web-tool ];
+  home.packages = [ pkgs.rtk pichat web-tool ];
 
   home.file.".pi/agent/APPEND_SYSTEM.md".source = ./APPEND_SYSTEM.md;
   home.file.".pi/agent/prompts" = {

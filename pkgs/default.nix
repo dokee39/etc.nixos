@@ -1,10 +1,6 @@
 { pkgs, inputs, sources, ... }:
 
-let
-  duckduckgo-mcp-server = pkgs.callPackage ./duckduckgo-mcp-server.nix {
-    source = sources.duckduckgo-mcp-server;
-  };
-in {
+{
   clice = pkgs.callPackage ./clice.nix {
     source = sources.clice;
   };
@@ -21,11 +17,7 @@ in {
     src = inputs."nautilus-image-converter";
   };
 
-  inherit duckduckgo-mcp-server;
-
-  web-tool = pkgs.callPackage ./web-tool {
-    inherit duckduckgo-mcp-server;
-  };
+  web-tool = pkgs.callPackage ./web-tool { };
 
   faster-jk-nvim = pkgs.vimUtils.buildVimPlugin {
     pname = "faster-jk.nvim";
