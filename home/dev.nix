@@ -33,6 +33,16 @@
     };
   };
 
+  xdg.configFile."gdb/gdbinit".text = ''
+    set confirm off
+    set pagination off
+    set history save on
+    set history size 10000
+    set history filename ${config.xdg.stateHome}/gdb_history
+    set print pretty on
+    set print asm-demangle on
+  '';
+
   home.packages = with pkgs; [
     pkg-config
 
