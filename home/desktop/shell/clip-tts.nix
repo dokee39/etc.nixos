@@ -37,7 +37,7 @@ let
       # Unbuffer stdout for streaming; mpv-unwrapped skips injected scripts and GPU wrappers.
       if ! printf '%s' "$text" \
         | PYTHONUNBUFFERED=1 edge-tts --voice "$voice" --rate="$rate" --file - \
-        | mpv --no-config --no-video --no-terminal --really-quiet --audio-client-name=clip-tts -; then
+        | mpv --no-config --no-video --no-terminal --really-quiet --af='lavfi=[volume=6dB,alimiter=limit=0.95]' --audio-client-name=clip-tts -; then
         notify-send -a clip-tts -u low clip-tts "TTS failed (see: journalctl --user -u clip-tts)"
         exit 1
       fi
