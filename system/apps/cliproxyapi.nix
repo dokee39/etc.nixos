@@ -44,9 +44,13 @@
       api-keys.gemini = [
         {
           name = "google-ai-studio";
-          priority = 50;
+          priority = -25;
           keys = [ { api-key._secret = config.age.secrets.google-ai-studio-api-key.path; } ];
           models = [
+            {
+              name = "gemini-4-hydrogen";
+              max-context-length = 1048576;
+            }
             {
               name = "gemini-4-hydrogen";
               alias = "translate";
@@ -81,6 +85,16 @@
           {
             name = "devin/gemini-4-hydrogen";
             alias = "translate";
+            fork = true;
+          }
+          {
+            name = "devin/gemini-4-hydrogen";
+            alias = "gemini-4-hydrogen";
+            fork = true;
+          }
+          {
+            name = "devin/gemini-4-neon";
+            alias = "gemini-4-neon";
             fork = true;
           }
         ];
