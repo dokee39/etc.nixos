@@ -82,6 +82,7 @@ in {
           insert_imports = false;
         };
       };
+      neocmake.enable = true;
 
       ts_ls.enable = true;
       cssls.enable = true;
