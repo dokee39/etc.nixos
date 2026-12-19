@@ -3,13 +3,13 @@
     "type": "flatpak",
     "appId": "com.usebottles.bottles",
     "origin": "flathub",
-    "commit": "87914a98ebd6e2e90bfcb358e714483a8d6cc91ec2a7def6654cb14bf053161f"
+    "commit": "3fb89553aa62d9e1fdca6a5967612f0272c19792491c7d547c6c87af7cbd1fb0"
   },
   "qq": {
     "type": "flatpak",
     "appId": "com.qq.QQ",
     "origin": "flathub",
-    "commit": "6e1d9e5c0a817074edcc9cb4d2a9abf340541c92ad8266941bbf8728e5b20a84"
+    "commit": "cc08c40535a952c0b8e6e86c2f461ed2ae81864a3557b8d1ac95845e1970dba3"
   },
   "wechat": {
     "type": "flatpak",
@@ -71,9 +71,9 @@
   },
   "wanxiang-gram": {
     "type": "binary",
-    "version": "20261208210910",
-    "url": "https://github.com/OrdChaos/RIME-LMDG.snapshot/releases/download/20261208210910/wanxiang-lts-zh-hans.gram",
-    "hash": "sha256-ne6fkTXkbdlTz9TSM9Vm2DnyRHc4UD1gRyEbIxPvi/Y="
+    "version": "20261213225531",
+    "url": "https://github.com/OrdChaos/RIME-LMDG.snapshot/releases/download/20261213225531/wanxiang-lts-zh-hans.gram",
+    "hash": "sha256-j68GaYigD90x4NgPIx4LjbjqePNBKzIUxwD9PrtTrw4="
   },
   "moegirl-dict": {
     "type": "binary",
