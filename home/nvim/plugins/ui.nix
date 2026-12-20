@@ -15,7 +15,6 @@ in
         require('vim._core.ui2').enable({
           msg = {
             targets = 'msg',
-            msg = { timeout = 5000, },
           },
         })
         require('tiny-cmdline').setup({
