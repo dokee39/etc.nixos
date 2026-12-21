@@ -16,6 +16,9 @@
           };
         }
       ];
+      configs."52-bluetooth-no-autoswitch"."wireplumber.settings" = {
+        "bluetooth.autoswitch-to-headset-profile" = false;
+      };
     };
   };
 }

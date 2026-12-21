@@ -28,7 +28,6 @@ in {
     (b   "Mod+S"       { spawn = [ "clip-tts" ]; })
     (b   "Mod+M"       { spawn = kittyPopup "rmpc"; })
     (b   "Mod+N"       { spawn = [ "noctalia" "msg" "bar-toggle" ]; })
-    (b   "Mod+Shift+P" { spawn = [ "hyprpicker" "-a" ]; })
 
     # ── Session ─────────────────────────────────────────────
 
@@ -48,11 +47,6 @@ in {
 
     # ── Resize ──────────────────────────────────────────────
 
-    (br  "Mod+Minus"        { set-column-width = [ "-10%" ]; })
-    (br  "Mod+Equal"        { set-column-width = [ "+10%" ]; })
-    (br  "Mod+Shift+Minus"  { set-window-height = [ "-10%" ]; })
-    (br  "Mod+Shift+Equal"  { set-window-height = [ "+10%" ]; })
-
     (br  "Mod+Comma"        { set-column-width = [ "-10%" ]; })
     (br  "Mod+Period"       { set-column-width = [ "+10%" ]; })
     (br  "Mod+Shift+Comma"  { set-window-height = [ "-10%" ]; })
@@ -66,10 +60,6 @@ in {
 
     # ── Window / Column navigation ──────────────────────────
 
-    (br  "Mod+Left"  { focus-column-left = {}; })
-    (br  "Mod+Right" { focus-column-right = {}; })
-    (br  "Mod+Up"    { focus-window-up-or-bottom = {}; })
-    (br  "Mod+Down"  { focus-window-down-or-top = {}; })
     (br  "Mod+H"     { focus-column-left = {}; })
     (br  "Mod+L"     { focus-column-right = {}; })
     (br  "Mod+K"     { focus-window-up-or-bottom = {}; })
@@ -79,10 +69,6 @@ in {
     (bc  100 "Mod+WheelScrollDown" { focus-window-down-or-column-right = {}; })
     (bc  100 "Mod+WheelScrollUp"   { focus-window-up-or-column-left = {}; })
 
-    (br  "Mod+Shift+Left"  { move-column-left = {}; })
-    (br  "Mod+Shift+Right" { move-column-right = {}; })
-    (br  "Mod+Shift+Up"    { move-window-up = {}; })
-    (br  "Mod+Shift+Down"  { move-window-down = {}; })
     (br  "Mod+Shift+H"     { move-column-left = {}; })
     (br  "Mod+Shift+L"     { move-column-right = {}; })
     (br  "Mod+Shift+K"     { move-window-up = {}; })
@@ -154,6 +140,7 @@ in {
 
     (blr "Mod+X"       { spawn = [ "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "2%-" ]; })
     (blr "Mod+Shift+X" { spawn = [ "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "2%+" ]; })
+    (bl  "Mod+A"       { spawn = [ "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle" ]; })
 
     # ── Media ───────────────────────────────────────────────
 
@@ -163,7 +150,7 @@ in {
     (bl  "XF86AudioNext" { spawn = [ "playerctl" "next" ]; })
 
     (bl  "Mod+Z"       { spawn = [ "mute-pause" ]; })
-    (bl  "Mod+Shift+Z" { spawn = [ "rmpc" "togglepause" ]; })
+    (bl  "Mod+Shift+M" { spawn = [ "rmpc" "togglepause" ]; })
 
     # ── Brightness ──────────────────────────────────────────
 

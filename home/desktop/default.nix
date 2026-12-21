@@ -40,7 +40,6 @@
       playerctl
       brightnessctl
       pulsemixer
-      hyprpicker
 
       google-chrome
       pinta
