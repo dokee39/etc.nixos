@@ -7,7 +7,7 @@
     userName = "dokee";
     maintenance.autoUpgrade.enable = true;
     apps = {
-      transmission = {
+      bittorrent = {
         enable = true;
         speed.up = 1000;
       };

@@ -40,7 +40,7 @@
     };
 
     apps = {
-      transmission = {
+      bittorrent = {
         enable = false;
         speed = { up = 500; down = 2000; };
         alt-speed = { up = 2000; down = 10000; };

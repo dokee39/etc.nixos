@@ -4,6 +4,6 @@
   imports = [
     ./cliproxyapi.nix
     ./steam.nix
-    ./transmission.nix
+    ./bittorrent.nix
   ];
 }

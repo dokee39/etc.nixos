@@ -34,7 +34,7 @@
 .rules = (
   [
     "RULE-SET,nixos-hosts,tailscale-direct",
-    "PROCESS-NAME-WILDCARD,*transmission*,DIRECT"
+    "PROCESS-NAME-WILDCARD,*qbittorrent*,DIRECT"
   ]
   + (.rules // [])
 )

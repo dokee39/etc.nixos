@@ -44,7 +44,7 @@
     };
 
     apps = {
-      transmission.enable = true;
+      bittorrent.enable = true;
     };
   };
 
