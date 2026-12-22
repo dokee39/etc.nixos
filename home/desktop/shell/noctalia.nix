@@ -130,6 +130,7 @@ in {
         background_opacity = 0.5;
         position = "top_right";
         kinds = {
+          caffeine = false;
           keyboard_layout = false;
           media = false;
         };
@@ -157,6 +158,8 @@ in {
           };
         };
       };
+
+      hooks.started = [ "noctalia msg caffeine-enable" ];
 
       location.auto_locate = false;
       weather.enabled = false;
