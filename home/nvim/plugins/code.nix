@@ -154,10 +154,19 @@ in
     {
       plugins.image = {
         enable = true;
-        settings.integrations.markdown = {
-          only_render_image_at_cursor = true;
-          only_render_image_at_cursor_mode = "inline";
-        };
+        callSetup = false;
+        luaConfig.content = ''
+          if vim.uv.guess_handle(1) == "tty" then
+            require("image").setup({
+              integrations = {
+                markdown = {
+                  only_render_image_at_cursor = true,
+                  only_render_image_at_cursor_mode = "inline",
+                },
+              },
+            })
+          end
+        '';
       };
     }
     {
