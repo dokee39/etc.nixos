@@ -8,7 +8,7 @@
       defaultNetwork.settings.dns_enabled = true;
     };
 
-    users.users.${config.terra.userName}.extraGroups = [ "podman" ];
+    users.users.${config.site.userName}.extraGroups = [ "podman" ];
 
     networking.firewall.trustedInterfaces = [ "podman0" ];
 

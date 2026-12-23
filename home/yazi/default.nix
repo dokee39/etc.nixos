@@ -23,7 +23,7 @@
     };
 
     keymap = let
-      shellPkg = osConfig.users.users.${osConfig.terra.userName}.shell or pkgs.bashInteractive;
+      shellPkg = osConfig.users.users.${osConfig.site.userName}.shell or pkgs.bashInteractive;
       shellExe = lib.getExe shellPkg;
     in {
       mgr.prepend_keymap = [

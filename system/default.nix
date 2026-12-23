@@ -1,7 +1,7 @@
 { config, pkgs, lib, ... }:
 
 let
-  cfg = config.terra;
+  cfg = config.site;
   sshKeys = import ../secrets/keys.nix;
 in {
   imports = [
@@ -14,7 +14,7 @@ in {
     ./nix.nix
   ];
 
-  options.terra = {
+  options.site = {
     userName = lib.mkOption {
       type = lib.types.str;
       description = "User name";

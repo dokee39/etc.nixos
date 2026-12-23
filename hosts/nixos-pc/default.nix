@@ -3,7 +3,7 @@
     ./hardware.nix
   ];
 
-  terra = {
+  site = {
     userName = "dokee";
     maintenance.autoUpgrade.enable = true;
     apps = {

@@ -1,9 +1,9 @@
 { lib, config, pkgs, ... }:
 
 let
-  cfg = config.terra.apps.bittorrent;
+  cfg = config.site.apps.bittorrent;
 in {
-  options.terra.apps.bittorrent = {
+  options.site.apps.bittorrent = {
     enable = lib.mkEnableOption "BitTorrent";
 
     speed = {
@@ -36,9 +36,10 @@ in {
   };
 
   config = lib.mkIf cfg.enable (let
-    userName = config.terra.userName;
+    userName = config.site.userName;
+    userHome = config.users.users.${userName}.home;
     qbt = config.services.qbittorrent;
-    dataDir = "/home/${userName}/.bittorrent";
+    dataDir = "${userHome}/.bittorrent";
     downloadDir = "${dataDir}/downloads";
     incompleteDir = "${dataDir}/.incomplete";
     watchDir = "${dataDir}/watch";
@@ -52,9 +53,9 @@ in {
     users.users.${userName}.extraGroups = [ qbt.group ];
 
     systemd.tmpfiles.rules = [
-      "d /home/${userName}/Downloads 0755 ${userName} users -"
-      "L+ /home/${userName}/Downloads/bittorrent - - - - ${downloadDir}"
-      "L+ /home/${userName}/Downloads/torrents - - - - ${watchDir}"
+      "d ${userHome}/Downloads 0755 ${userName} users -"
+      "L+ ${userHome}/Downloads/bittorrent - - - - ${downloadDir}"
+      "L+ ${userHome}/Downloads/torrents - - - - ${watchDir}"
       "d /var/lib/peerbanhelper 0755 root root -"
     ];
 
@@ -115,7 +116,7 @@ in {
           AuthSubnetWhitelistEnabled = true;
           AuthSubnetWhitelist = "100.64.0.0/10, fd7a:115c:a1e0::/48"; # tailscale
           # Quoted so QSettings does not treat ';' as a comment.
-          ServerDomains = "\"localhost;${config.terra.hostName};nixos-*;*.taila9e231.ts.net\"";
+          ServerDomains = "\"localhost;${config.site.hostName};nixos-*;*.taila9e231.ts.net\"";
         };
       };
     };

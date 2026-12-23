@@ -49,13 +49,13 @@ in {
             options = {
               nixos.expr = ''
                 (builtins.getFlake "/etc/nixos")
-                  .nixosConfigurations."${osConfig.terra.hostName}"
+                  .nixosConfigurations."${osConfig.site.hostName}"
                   .options
               '';
 
               home-manager.expr = ''
                 (builtins.getFlake "/etc/nixos")
-                  .nixosConfigurations."${osConfig.terra.hostName}"
+                  .nixosConfigurations."${osConfig.site.hostName}"
                   .options."home-manager".users.type.getSubOptions []
               '';
             };

@@ -1,11 +1,11 @@
 { lib, config, pkgs, ... }:
 
 let
-  cfg = config.terra.gpu;
+  cfg = config.site.gpu;
   gpu = cfg.internal;
   igpuDriver = if cfg.igpu.vendor == "intel" then "modesetting" else "amdgpu";
 in {
-  options.terra = {
+  options.site = {
     gpu = {
       igpu = {
         enable = lib.mkEnableOption "integrated GPU";
@@ -66,7 +66,7 @@ in {
 
   config = lib.mkMerge [
     {
-      terra.gpu.internal = {
+      site.gpu.internal = {
         enabled = cfg.igpu.enable || cfg.nvidia.enable;
         igpuEnabled = cfg.igpu.enable;
         nvidiaEnabled = cfg.nvidia.enable;
@@ -75,8 +75,8 @@ in {
 
       assertions = [
         {
-          assertion = (!config.terra.desktop.enable) || gpu.enabled;
-          message = "A GPU must be enabled when terra.desktop.enable is true.";
+          assertion = (!config.site.desktop.enable) || gpu.enabled;
+          message = "A GPU must be enabled when site.desktop.enable is true.";
         }
         {
           assertion = (!gpu.igpuEnabled) || cfg.igpu.vendor != null;

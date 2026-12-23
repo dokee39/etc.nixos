@@ -1,9 +1,9 @@
 { config, lib, ... }:
 
 let
-  cfg = config.terra.maintenance;
+  cfg = config.site.maintenance;
 in {
-  options.terra.maintenance.autoUpgrade = {
+  options.site.maintenance.autoUpgrade = {
     enable = lib.mkEnableOption "automatic NixOS upgrades";
 
     mode = lib.mkOption {
@@ -16,7 +16,7 @@ in {
   config = {
     system.autoUpgrade = {
       enable = cfg.autoUpgrade.enable;
-      flake = "github:dokee39/etc.nixos#${config.terra.hostName}";
+      flake = "github:dokee39/etc.nixos#${config.site.hostName}";
       upgrade = false;
       operation = if cfg.autoUpgrade.mode == "boot" then "boot" else "switch";
       dates = "Sun 12:30";

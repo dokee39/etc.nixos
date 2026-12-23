@@ -1,9 +1,9 @@
 { config, pkgs, lib, ... }:
 
 let
-  cfg = config.terra.boot;
+  cfg = config.site.boot;
 in {
-  options.terra.boot = {
+  options.site.boot = {
     grubTimeOut = lib.mkOption {
       type = lib.types.nullOr lib.types.int;
       default = 1;

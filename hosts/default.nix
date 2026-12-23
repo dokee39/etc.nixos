@@ -4,7 +4,7 @@ hostName:
 inputs.nixpkgs.lib.nixosSystem {
   modules = [
     ./${hostName}
-    { terra.hostName = hostName; }
+    { site.hostName = hostName; }
     ../system
     inputs.agenix.nixosModules.default
     inputs.home-manager.nixosModules.home-manager
@@ -28,7 +28,7 @@ inputs.nixpkgs.lib.nixosSystem {
             inherit inputs sources pkgs-stable;
             inherit (inputs) self;
           };
-          users.${config.terra.userName} = import ../home;
+          users.${config.site.userName} = import ../home;
         };
       }
     )

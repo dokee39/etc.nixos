@@ -1,7 +1,7 @@
 { config, pkgs, lib, ... }:
 
 {
-  config = lib.mkIf config.terra.desktop.enable {
+  config = lib.mkIf config.site.desktop.enable {
     # Load ntsync for Wine/Proton until nixpkgs enables it by default.
     boot.kernelModules = [ "ntsync" ];
 

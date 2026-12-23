@@ -1,9 +1,9 @@
 { config, pkgs, lib, ... }:
 
 let
-  cfg = config.terra.desktop;
+  cfg = config.site.desktop;
 in {
-  options.terra.desktop = {
+  options.site.desktop = {
     enable = lib.mkEnableOption "desktop environment";
 
     monitors = lib.mkOption {
@@ -83,7 +83,7 @@ in {
           builtins.length (builtins.filter
             (name: cfg.monitors.${name}.primary)
             (builtins.attrNames cfg.monitors)) == 1;
-        message = "terra.desktop.monitors must have exactly one primary monitor";
+        message = "site.desktop.monitors must have exactly one primary monitor";
       }
     ];
 

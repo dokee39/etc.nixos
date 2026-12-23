@@ -1,7 +1,7 @@
 { ... }: {
   imports = [ ./hardware.nix ];
 
-  terra = {
+  site = {
     userName = "dokee";
     hardware.hasBattery = true;
     maintenance.autoUpgrade.enable = true;

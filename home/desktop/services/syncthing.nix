@@ -1,7 +1,7 @@
 { config, lib, osConfig, ... }:
 
 let
-  hostName = osConfig.terra.hostName;
+  hostName = osConfig.site.hostName;
   deviceIds = {
     nixos-pc = "J74FWWZ-TV4FWCN-X4FSE6P-2ZDHZJ7-EOSCXAA-2IPCET3-ZHGAXCU-JNY3DAT";
     nixos-laptop = "E7UZDS7-AHDIXR2-NCCGP3R-VHC3R5Z-XOSA7C3-7HMEJFE-GWW36UI-RLOSRAS";

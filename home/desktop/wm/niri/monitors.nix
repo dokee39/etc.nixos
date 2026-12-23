@@ -1,7 +1,7 @@
 { lib, osConfig, ... }:
 
 let
-  monitors = osConfig.terra.desktop.monitors;
+  monitors = osConfig.site.desktop.monitors;
 in
 {
   wayland.windowManager.niri.settings._children =

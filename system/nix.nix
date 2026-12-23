@@ -22,7 +22,7 @@
 
   age.secrets.nix-github-pat = {
     file = ../secrets/nix-github-pat.age;
-    owner = config.terra.userName;
+    owner = config.site.userName;
     mode = "0400";
   };
 

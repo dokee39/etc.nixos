@@ -3,7 +3,7 @@
 {
   age.secrets.cliproxyapi-api-key = {
     file = ../../secrets/cliproxyapi-api-key.age;
-    owner = config.terra.userName;
+    owner = config.site.userName;
   };
   age.secrets.cliproxyapi-panel-key.file =
     ../../secrets/cliproxyapi-panel-key.age;
@@ -114,7 +114,7 @@
     after = [ "cliproxyapi.service" ];
     serviceConfig = {
       Type = "oneshot";
-      User = config.terra.userName;
+      User = config.site.userName;
     };
 
     script = ''

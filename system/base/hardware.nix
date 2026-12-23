@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 
 {
-  options.terra.hardware.hasBattery = lib.mkOption {
+  options.site.hardware.hasBattery = lib.mkOption {
     type = lib.types.bool;
     default = false;
     description = "Whether the host has a built-in battery, excluding peripheral batteries.";
@@ -44,7 +44,7 @@
     };
 
     services.upower = {
-      enable = config.terra.hardware.hasBattery;
+      enable = config.site.hardware.hasBattery;
       percentageLow = 36;
       percentageCritical = 10;
       percentageAction = 5;

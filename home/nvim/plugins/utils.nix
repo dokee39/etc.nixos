@@ -74,7 +74,7 @@ in
         }
       ];
     }
-    (lib.mkIf osConfig.terra.desktop.enable {
+    (lib.mkIf osConfig.site.desktop.enable {
       extraPlugins = [ pkgs.vimPlugins.im-select-nvim ];
       extraConfigLua = ''require('im_select').setup({
         default_im_select  = "keyboard-us",

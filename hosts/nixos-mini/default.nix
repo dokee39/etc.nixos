@@ -1,7 +1,7 @@
 { config, lib, ... }: {
   imports = [ ./hardware.nix ];
 
-  terra = {
+  site = {
     userName = "dokee";
     boot.grubTimeOut = 0;
     maintenance.autoUpgrade = {

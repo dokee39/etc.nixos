@@ -1,7 +1,7 @@
 { ... }: {
   imports = [ ./hardware.nix ];
 
-  terra = {
+  site = {
     userName = "user_name";
     hardware.hasBattery = false;
 

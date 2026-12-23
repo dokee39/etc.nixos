@@ -14,14 +14,11 @@
     ./dev.nix
     ./pi
     ./antigravity.nix
-  ] ++ lib.optionals osConfig.terra.desktop.enable [
+  ] ++ lib.optionals osConfig.site.desktop.enable [
     ./desktop
   ];
 
   home.stateVersion = "25.11";
-
-  home.username = osConfig.terra.userName;
-  home.homeDirectory = "/home/${osConfig.terra.userName}";
 
   xdg = {
     enable = true;

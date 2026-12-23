@@ -3,9 +3,9 @@
 let
   homeDir = config.home.homeDirectory;
 
-  hasBattery = osConfig.terra.hardware.hasBattery;
+  hasBattery = osConfig.site.hardware.hasBattery;
 
-  desktopCfg = osConfig.terra.desktop;
+  desktopCfg = osConfig.site.desktop;
   primaryMonitor = desktopCfg.primaryMonitor;
   secondaryMonitors = builtins.filter (name: name != primaryMonitor)
     (builtins.attrNames desktopCfg.monitors);

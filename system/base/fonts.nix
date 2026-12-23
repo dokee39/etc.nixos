@@ -1,7 +1,7 @@
 { config, pkgs, lib, sources, ... }:
 
 {
-  config = lib.mkIf config.terra.desktop.enable {
+  config = lib.mkIf config.site.desktop.enable {
     fonts = {
       fontDir.enable = true;
 

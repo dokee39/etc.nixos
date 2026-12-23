@@ -1,9 +1,9 @@
 { pkgs, config, lib, osConfig, ... }:
 
 let
-  gpu = osConfig.terra.gpu;
+  gpu = osConfig.site.gpu;
   igpuVendor = if gpu.igpu.vendor == "intel" then "*intel*" else "*radeon*";
-  powerAware = osConfig.terra.hardware.hasBattery && gpu.internal.primeOffloadEnabled;
+  powerAware = osConfig.site.hardware.hasBattery && gpu.internal.primeOffloadEnabled;
   mpvBin = lib.getExe config.programs.mpv.finalPackage;
 in {
   home.packages = lib.optionals powerAware [
@@ -67,7 +67,7 @@ in {
     <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
     <fontconfig>
       <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
-      <dir>${config.home.homeDirectory}/.local/share/anime-fonts</dir>
+      <dir>${config.xdg.dataHome}/anime-fonts</dir>
       <dir>${pkgs.mpvScripts.uosc}/share/fonts</dir>
     </fontconfig>
   '';
