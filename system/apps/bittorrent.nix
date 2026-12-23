@@ -69,9 +69,6 @@ in {
           ${lib.escapeShellArg downloadDir} \
           ${lib.escapeShellArg incompleteDir} \
           ${lib.escapeShellArg watchDir}
-        ${pkgs.coreutils}/bin/install -d -m 0755 -o ${qbt.user} -g ${qbt.group} \
-          ${lib.escapeShellArg "${qbt.profileDir}/qBittorrent"} \
-          ${lib.escapeShellArg "${qbt.profileDir}/qBittorrent/config"}
         ${pkgs.coreutils}/bin/install -Dm600 -o ${qbt.user} -g ${qbt.group} \
           ${watchedFoldersFile} \
           ${lib.escapeShellArg "${qbt.profileDir}/qBittorrent/config/watched_folders.json"}
@@ -79,12 +76,15 @@ in {
     };
 
     systemd.services.qbittorrent = {
+      # HACK: Stop qbittorrent before mihomo tears down tun0.
+      after = lib.optional config.services.mihomo.enable "mihomo.service";
       restartTriggers = [ watchedFoldersFile ];
       serviceConfig = {
         # ProtectHome=yes blocks BindPaths; one bind mount keeps renames atomic.
         ProtectHome = lib.mkForce "tmpfs";
         BindPaths = [ dataDir ];
         UMask = "0007";
+        TimeoutStopSec = lib.mkForce 45;
       };
     };
 
@@ -101,11 +101,14 @@ in {
           TempPathEnabled = true;
           TempPath = incompleteDir;
           QueueingSystemEnabled = false;
+          ShutdownTimeout = 15;
           GlobalDLSpeedLimit = cfg.speed.down;
           GlobalUPSpeedLimit = cfg.speed.up;
           AlternativeGlobalDLSpeedLimit = cfg.alt-speed.down;
           AlternativeGlobalUPSpeedLimit = cfg.alt-speed.up;
         };
+
+        Network.PortForwardingEnabled = false;
 
         WebUI = {
           LocalHostAuth = false;
@@ -119,13 +122,12 @@ in {
 
     virtualisation.oci-containers.containers.peerbanhelper = {
       image = "docker.io/ghostchu/peerbanhelper:latest";
-      autoStart = true;
       extraOptions = [
         "--network=host"
         "--label=io.containers.autoupdate=registry"
       ];
       volumes = [ "/var/lib/peerbanhelper:/app/data" ];
-      environment.TZ = "Asia/Shanghai";
+      environment.TZ = config.time.timeZone;
     };
 
     networking.firewall = {
