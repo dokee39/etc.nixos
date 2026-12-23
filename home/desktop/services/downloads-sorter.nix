@@ -60,7 +60,17 @@ let
 
       [ -e "$src" ] || continue
       [ -d "$dst" ] || $mkdir -p -- "$dst"
-      $mv -- "$src" "$dst"/
+
+      $mv -n -- "$src" "$dst/$f"
+      if [ -e "$src" ]; then
+        stem=''${f%.*}
+        ext=''${f#"$stem"}
+        i=1
+        while [ -e "$src" ]; do
+          $mv -n -- "$src" "$dst/''${stem}_''${i}''${ext}"
+          i=$((i + 1))
+        done
+      fi
     done
   '';
 in
