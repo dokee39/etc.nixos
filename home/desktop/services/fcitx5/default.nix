@@ -65,9 +65,9 @@ in
 
         addons = {
           classicui.globalSection = {
-            Font = "\"LXGW Bright 12\"";
-            MenuFont = "\"LXGW Bright 12\"";
-            TrayFont = "\"LXGW Bright Medium 12\"";
+            Font = "\"LXGW Bright GB 12\"";
+            MenuFont = "\"LXGW Bright GB 12\"";
+            TrayFont = "\"LXGW Bright GB Medium 12\"";
             Theme = "rose-pine-moon";
           };
 

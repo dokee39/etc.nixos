@@ -5,7 +5,7 @@
     enable = true;
     settings = {
       main = {
-        font = "LXGW Bright:size=15";
+        font = "LXGW Bright GB:size=15";
         placeholder = "...";
         width = 60;
         lines = 8;

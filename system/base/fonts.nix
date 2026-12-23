@@ -1,4 +1,4 @@
-{ config, pkgs, lib, inputs, sources, ... }:
+{ config, pkgs, lib, sources, ... }:
 
 {
   config = lib.mkIf config.terra.desktop.enable {
@@ -12,21 +12,25 @@
       packages = let
         lxgwBrightGB = pkgs.stdenvNoCC.mkDerivation {
           pname = "lxgw-bright-gb";
-          version = "unstable-${inputs.lxgw-bright.lastModifiedDate}";
-          src = inputs.lxgw-bright;
+          version = sources.lxgw-bright-gb.version;
+          src = pkgs.fetchurl {
+            inherit (sources.lxgw-bright-gb) url hash;
+          };
 
+          nativeBuildInputs = [ pkgs._7zz ];
+          dontUnpack = true;
           dontConfigure = true;
           dontBuild = true;
 
           installPhase = ''
-          runHook preInstall
+            runHook preInstall
 
-          install -dm755 "$out/share/fonts/truetype"
+            7zz x "$src"
+            install -dm755 "$out/share/fonts/truetype"
+            find . -type f -iname '*.ttf' \
+              -exec install -m644 -t "$out/share/fonts/truetype" {} +
 
-          find . -type f -iname 'LXGWBright*.ttf' \
-          -exec install -m644 -t "$out/share/fonts/truetype" {} +
-
-          runHook postInstall
+            runHook postInstall
           '';
         };
         mapleBrightFont = source: pkgs.fetchurl {
@@ -60,7 +64,6 @@
         lxgwBrightGB
         mapleBright
 
-        monaspace
         maple-mono.NF-CN-unhinted
         nerd-fonts.symbols-only
 

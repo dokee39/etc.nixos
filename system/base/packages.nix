@@ -37,7 +37,6 @@
     yq-go
     fd
   ] ++ [
-    inputs.nix-alien.packages.${pkgs.stdenv.hostPlatform.system}.nix-alien
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 }

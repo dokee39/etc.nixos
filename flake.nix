@@ -13,7 +13,6 @@
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-alien.url = "github:thiagokokada/nix-alien";
 
     # --- Packages ---
     nix-flatpak.url = "github:gmodena/nix-flatpak";
@@ -21,10 +20,6 @@
     # --- Data / Theme ---
     fontvibe-kaomoji = {
       url = "github:Funovate-Technology/fontvibe-kaomoji";
-      flake = false;
-    };
-    lxgw-bright = {
-      url = "github:lxgw/LxgwBright";
       flake = false;
     };
     colloid-kde = {

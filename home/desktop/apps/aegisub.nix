@@ -48,6 +48,10 @@ let
       "grid/line/prev" = [ "Shift-Tab" ];
     };
   });
+
+  defaultHotkeys = pkgs.runCommand "aegisub-default-hotkey.json" { } ''
+    cp ${customPackages.aegisub.src}/src/libresrc/default_hotkey.json "$out"
+  '';
 in {
   home.activation.aegisubPreferences = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     mergeAegisub() {
@@ -62,6 +66,6 @@ in {
 
     run mkdir -p "$HOME/.aegisub"
     run mergeAegisub config ${settings} ${settings}
-    run mergeAegisub hotkey ${hotkeys} ${customPackages.aegisub.src}/src/libresrc/default_hotkey.json
+    run mergeAegisub hotkey ${hotkeys} ${defaultHotkeys}
   '';
 }

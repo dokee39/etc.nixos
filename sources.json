@@ -45,6 +45,12 @@
     "rev": "migration06-01",
     "hash": "sha256-mfImYPKP/ehr5fHmNLM2xR4kwpWwLJghP0cXo2KZ3Js="
   },
+  "lxgw-bright-gb": {
+    "type": "binary",
+    "version": "26.10.22",
+    "url": "https://github.com/lxgw/LxgwBright/releases/download/26.10.22/LXGWBrightGB.7z",
+    "hash": "sha256-N3Xe/Yagu8gy3Gjp/uKg4uuwEOqDch25arD9z9AzWfA="
+  },
   "maple-bright-regular": {
     "type": "binary",
     "version": "v7.9-26.10.22",
