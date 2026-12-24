@@ -14,6 +14,16 @@ let
   moegirlDict = pkgs.fetchurl {
     inherit (sources.moegirl-dict) url hash;
   };
+  # HACK: Skip sync on save; librime's UserDbMerger refreshes stale scores, breaking decay.
+  fcitx5Rime = (pkgs.fcitx5-rime.override {
+    rimeDataPkgs = [ pkgs.rime-ice ];
+  }).overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace src/rimeengine.cpp \
+        --replace-fail 'void RimeEngine::save() { sync(/*userTriggered=*/false); }' \
+                       'void RimeEngine::save() {}'
+    '';
+  });
 in
 {
   i18n.inputMethod = {
@@ -26,7 +36,7 @@ in
       addons = with pkgs; [
         fcitx5-gtk
         kdePackages.fcitx5-qt
-        (fcitx5-rime.override { rimeDataPkgs = [ rime-ice ]; })
+        fcitx5Rime
         fcitx5-rose-pine
       ];
 
@@ -153,6 +163,9 @@ in
           non_collocation_penalty: -6
           weak_collocation_penalty: -100
         translator/max_homophones: 8
+        translator/core_word_length: 4
+        translator/max_word_length: 7
+        translator/contextual_suggestions: true
         # Omitting states sets defaults without duplicating menu entries.
         switches/+:
           - name: ascii_punct
