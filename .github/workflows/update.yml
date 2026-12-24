@@ -90,3 +90,5 @@ jobs:
           git push origin HEAD:${{ github.ref_name }}
           gh workflow run detect-package-changes.yml \
             --ref "${{ github.ref_name }}"
+          gh workflow run cache.yml \
+            --ref "${{ github.ref_name }}"

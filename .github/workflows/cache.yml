@@ -1,0 +1,59 @@
+name: cache
+
+on:
+  push:
+    branches: [main]
+    # Use workflow_dispatch when changing module overrides.
+    paths:
+      - flake.nix
+      - flake.lock
+      - sources.json
+      - pkgs/**
+      - .github/workflows/cache.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cache
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+
+      # Push explicit runtime closures manually to avoid uploading build-time inputs.
+      - uses: cachix/cachix-action@v18
+        with:
+          name: dokee
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          skipPush: true
+
+      - name: Build and push cache targets
+        run: |
+          out_paths=$(nix build -L --no-link --print-out-paths --impure --expr '
+            let
+              flake = builtins.getFlake (toString ./.);
+              pc = flake.nixosConfigurations.nixos-pc.config;
+              hm = pc.home-manager.users.${pc.site.userName};
+              fcitx5Rime = builtins.filter (p: (p.pname or "") == "fcitx5-rime") hm.i18n.inputMethod.fcitx5.addons;
+            in [
+              flake.packages.x86_64-linux.aegisub
+              flake.packages.x86_64-linux.nautilus-image-converter
+              hm.programs.nixvim.plugins.blink-cmp.package
+              hm.programs.nixvim.plugins.blink-pairs.package
+              hm.gtk.theme.package
+              (if fcitx5Rime == [] then throw "cache target not found: fcitx5-rime" else builtins.head fcitx5Rime)
+            ]
+          ')
+          printf '%s\n' "$out_paths" | cachix push dokee

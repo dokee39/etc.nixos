@@ -8,7 +8,14 @@ in {
 
     blink-cmp = {
       enable = true;
-      package = inputs.blink-cmp.packages.${pkgs.stdenv.hostPlatform.system}.blink-cmp;
+      # Skip tests to avoid compiling blink-fuzzy-lib twice.
+      package = inputs.blink-cmp.packages.${pkgs.stdenv.hostPlatform.system}.blink-cmp.overrideAttrs (old: {
+        env = old.env // {
+          fuzzy_lib = old.env.fuzzy_lib.overrideAttrs (_: {
+            doCheck = false;
+          });
+        };
+      });
       luaConfig.pre = ''
         local function is_ascii_keyword(ctx)
           local bounds = ctx.get_bounds("full")
