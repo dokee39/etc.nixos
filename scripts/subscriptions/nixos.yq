@@ -1,4 +1,3 @@
-.port = 7890 |
 .["external-controller-unix"] = "/run/mihomo/controller.sock" |
 
 .tun.enable = true |
@@ -8,21 +7,6 @@
 .tun."auto-redirect" = true |
 .tun."auto-detect-interface" = true |
 
-.["rule-providers"]."nixos-hosts" = {
-  "type": "inline",
-  "behavior": "classical",
-  "payload": [
-    "DOMAIN-REGEX,^nixos-[^.]+$",
-    "DOMAIN-SUFFIX,taila9e231.ts.net"
-  ]
-} |
-.dns."nameserver-policy" = (
-  {
-    "rule-set:nixos-hosts": "100.100.100.100#tailscale-direct"
-  }
-  * .dns."nameserver-policy"
-) |
-
 .proxies += [
   {
     "name": "tailscale-direct",
@@ -31,10 +15,12 @@
   }
 ] |
 
+.dns."nameserver-policy" = (
+  {"+.taila9e231.ts.net": "100.100.100.100#tailscale-direct"}
+  * .dns."nameserver-policy"
+) |
+
 .rules = (
-  [
-    "RULE-SET,nixos-hosts,tailscale-direct",
-    "PROCESS-NAME-WILDCARD,*qbittorrent*,DIRECT"
-  ]
+  ["DOMAIN-SUFFIX,taila9e231.ts.net,tailscale-direct"]
   + (.rules // [])
 )

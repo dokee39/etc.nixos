@@ -29,6 +29,7 @@
       coreutils
       diffutils
       jq
+      yq-go
     ];
 
     serviceConfig = {
@@ -58,6 +59,14 @@
       age --decrypt --identity /etc/ssh/ssh_host_ed25519_key \
         --output "$tmp/config.yaml" "$tmp/config.yaml.age"
 
+      ${lib.optionalString config.services.qbittorrent.enable ''
+        # Bypass TUN/auto-redirect by host-local UID because process matching misses BT sockets.
+        qbt_uid="$(id -u ${lib.escapeShellArg config.services.qbittorrent.user})"
+        qbt_uid="$qbt_uid" yq eval \
+          '.tun."exclude-uid" = ((.tun."exclude-uid" // []) + [env(qbt_uid)] | unique)' \
+          "$tmp/config.yaml" > "$tmp/config.yaml.next"
+        mv -f "$tmp/config.yaml.next" "$tmp/config.yaml"
+      ''}
       if cmp -s "$tmp/config.yaml" "$cfg"; then
         exit 0
       fi

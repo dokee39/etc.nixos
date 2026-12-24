@@ -43,6 +43,7 @@ in {
     downloadDir = "${dataDir}/downloads";
     incompleteDir = "${dataDir}/.incomplete";
     watchDir = "${dataDir}/watch";
+    qbtTunRule = "OUTPUT -o tun0 -m owner --uid-owner ${lib.escapeShellArg qbt.user} -j DROP";
     watchedFoldersFile = pkgs.writeText "watched_folders.json" (builtins.toJSON {
       ${watchDir} = {
         add_torrent_params = { };
@@ -138,6 +139,14 @@ in {
         qbt.webuiPort
         9898
       ];
+      # Drop in raw OUTPUT before sing-tun NAT; SO_BINDTODEVICE(tun0) bypasses tun.exclude-uid.
+      extraCommands = lib.mkIf config.services.mihomo.enable ''
+        ip46tables -t raw -D ${qbtTunRule} 2>/dev/null || true
+        ip46tables -t raw -I ${qbtTunRule}
+      '';
+      extraStopCommands = lib.mkIf config.services.mihomo.enable ''
+        ip46tables -t raw -D ${qbtTunRule} 2>/dev/null || true
+      '';
     };
   });
 }

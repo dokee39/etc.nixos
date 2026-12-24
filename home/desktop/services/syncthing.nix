@@ -7,7 +7,7 @@ let
     nixos-laptop = "E7UZDS7-AHDIXR2-NCCGP3R-VHC3R5Z-XOSA7C3-7HMEJFE-GWW36UI-RLOSRAS";
   };
   peers = lib.filterAttrs
-    (name: id: name != hostName && id != null)
+    (name: _: name != hostName)
     deviceIds;
 in
 {

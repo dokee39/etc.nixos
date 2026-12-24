@@ -4,6 +4,11 @@ allow-lan: false
 mode: rule
 log-level: info
 external-controller: 127.0.0.1:9090
+external-controller-cors:
+  allow-origins:
+    - http://127.0.0.1:9090
+    - http://localhost:9090
+  allow-private-network: false
 unified-delay: true
 
 dns:
@@ -24,12 +29,23 @@ dns:
     "rule-set:apple_cn,domestic_non_ip,apple_cdn,microsoft_cdn": *domestic_dns
     "rule-set:game_download": *domestic_dns
 
+sniffer:
+  enable: true
+  skip-domain:
+    - cloudflare-ech.com
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+
 proxy-groups:
   - name: ⚡ 自动切换-日本
     type: url-test
     include-all-proxies: true
-    filter: 日本
-    exclude-filter: 免费|下载专用
+    filter: '^(?!.*(?:免费|下载专用)).*日本'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
     interval: 120
@@ -40,8 +56,7 @@ proxy-groups:
   - name: ⚡ 自动切换-香港
     type: url-test
     include-all-proxies: true
-    filter: 香港
-    exclude-filter: 免费|下载专用
+    filter: '^(?!.*(?:免费|下载专用)).*香港'
     url: https://www.gstatic.com/generate_204
     expected-status: 204
     interval: 120

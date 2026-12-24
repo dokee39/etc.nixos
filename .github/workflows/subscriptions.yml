@@ -1,6 +1,13 @@
 name: subscriptions
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/subscriptions/**
+      - '!scripts/subscriptions/apply.sh'
+      - secrets/keys.nix
+      - .github/workflows/subscriptions.yml
   # Scheduled via Cloudflare Workers.
   workflow_dispatch:
 
