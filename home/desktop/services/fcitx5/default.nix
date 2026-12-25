@@ -1,12 +1,11 @@
-{ pkgs, inputs, sources, ... }:
+{ config, lib, pkgs, inputs, sources, ... }:
 
 let
   kaomojiSource = inputs.fontvibe-kaomoji;
   python = pkgs.python3.withPackages (ps: [ ps.pypinyin ]);
-  kaomoji = pkgs.runCommand "fcitx5-kaomoji" { } ''
-    mkdir -p $out
+  kaomoji = pkgs.runCommand "kaomoji.mb" { } ''
     ${python}/bin/python ${./convert-kaomoji.py} \
-      ${kaomojiSource}/data/core.json > $out/kaomoji.mb
+      ${kaomojiSource}/data/core.json > $out
   '';
   wanxiangGram = pkgs.fetchurl {
     inherit (sources.wanxiang-gram) url hash;
@@ -24,6 +23,13 @@ let
                        'void RimeEngine::save() {}'
     '';
   });
+  rimeYamlTriggers = [
+    "${config.xdg.dataFile."fcitx5/rime/default.custom.yaml".source}"
+    "${config.xdg.dataFile."fcitx5/rime/rime_ice.custom.yaml".source}"
+  ];
+  rimeYamlStamp = pkgs.writeText "rime-yaml-inputs" (
+    lib.concatStringsSep "\n" ([ "${pkgs.rime-ice}" ] ++ rimeYamlTriggers)
+  );
 in
 {
   i18n.inputMethod = {
@@ -34,11 +40,11 @@ in
       waylandFrontend = true;
 
       addons = with pkgs; [
-        fcitx5-gtk
-        kdePackages.fcitx5-qt
         fcitx5Rime
         fcitx5-rose-pine
       ];
+
+      quickPhraseFiles.kaomoji = kaomoji;
 
       settings = {
         inputMethod = {
@@ -69,7 +75,7 @@ in
             "1" = "Tab";
             "2" = "Down";
             "3" = "KP_Down";
-            "4" = "Next";
+            "4" = "Page_Down";
           };
         };
 
@@ -87,19 +93,22 @@ in
     };
   };
 
-  xdg.dataFile = {
-    "fcitx5/data/quickphrase.d/kaomoji.mb".source = "${kaomoji}/kaomoji.mb";
+  # Mask XDG autostart to avoid racing with fcitx5-daemon.service.
+  xdg.configFile."autostart/org.fcitx.Fcitx5.desktop".text = ''
+    [Desktop Entry]
+    Hidden=true
+  '';
 
+  xdg.dataFile = {
     # Keep outside rimeDataPkgs to avoid copying the model into fcitx5-rime.
     "fcitx5/rime/wanxiang-lts-zh-hans.gram".source = wanxiangGram;
     "fcitx5/rime/moegirl.dict.yaml".source = moegirlDict;
 
-    # librime ignores nested import_tables.
+    # librime ignores nested import_tables; omit rime_ice to skip its A-Z/0-9 entries.
     "fcitx5/rime/rime_ice.extended.dict.yaml".text = ''
       ---
       name: rime_ice.extended
       version: "1.0"
-      sort: by_weight
       import_tables:
         - cn_dicts/8105
         - cn_dicts/base
@@ -144,12 +153,11 @@ in
           - schema: rime_ice
         # Avoid conflicting with fcitx5 AltTriggerKeys.
         ascii_composer/switch_key/Shift_L: noop
-        "key_binder/bindings/@before 0":
-          { when: has_menu, accept: Shift+Tab, send: Page_Up }
-        "key_binder/bindings/@before 1":
-          { when: has_menu, accept: ISO_Left_Tab, send: Page_Up }
-        "key_binder/bindings/@before 2":
-          { when: has_menu, accept: Tab, send: Page_Down }
+        # fcitx5-rime forwards raw XKB keys.
+        key_binder/+:
+          bindings/+:
+            - { when: has_menu, accept: Shift+ISO_Left_Tab, send: Page_Up }
+            - { when: has_menu, accept: Tab, send: Page_Down }
     '';
 
     "fcitx5/rime/rime_ice.custom.yaml".text = ''
@@ -180,6 +188,19 @@ in
         "engine/filters/@after last": "lua_filter@*raw_fallback"
     '';
   };
+
+  # HACK: librime only checks source mtimes, which stay 1970-01-01 in /nix/store.
+  home.activation.clearRimeYamlCache =
+    lib.hm.dag.entryBetween [ "reloadSystemd" ] [ "linkGeneration" ] ''
+      rimeDir="${config.xdg.dataHome}/fcitx5/rime"
+      if [[ -d "$rimeDir/build" && ! "$rimeDir/build/.nix-yaml-inputs" -ef ${rimeYamlStamp} ]]; then
+        run rm -f "$rimeDir/build"/*.yaml
+        run touch "$rimeDir"
+        run ln -sfn ${rimeYamlStamp} "$rimeDir/build/.nix-yaml-inputs"
+      fi
+    '';
+
+  systemd.user.services.fcitx5-daemon.Unit.X-Restart-Triggers = rimeYamlTriggers;
 
   home.sessionVariables = {
     QT_IM_MODULE  = "fcitx";
