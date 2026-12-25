@@ -93,7 +93,7 @@ in
     };
   };
 
-  # Mask XDG autostart to avoid racing with fcitx5-daemon.service.
+  # HACK: Mask XDG autostart to avoid racing with fcitx5-daemon.service.
   xdg.configFile."autostart/org.fcitx.Fcitx5.desktop".text = ''
     [Desktop Entry]
     Hidden=true
