@@ -1,6 +1,11 @@
 { pkgs, customPackages, ... }:
 
 let
+  # HACK: nixpkgs turtle sets pname = "turtle" while upstream metadata is "turtlevcs".
+  turtle = pkgs.turtle.overridePythonAttrs {
+    dontCheckPythonMetadata = true;
+  };
+
   cExtensionPackages = with pkgs; [
     nautilus
     nautilus-python
