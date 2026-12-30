@@ -37,8 +37,8 @@ in {
     # ── Window / Layout ─────────────────────────────────────
 
     (b   "Mod+C"       { close-window = {}; })
-    (b   "Mod+V"       { toggle-window-floating = {}; })
-    (b   "Mod+Shift+V" { switch-focus-between-floating-and-tiling = {}; })
+    (b   "Mod+V"       { switch-focus-between-floating-and-tiling = {}; })
+    (b   "Mod+Shift+V" { toggle-window-floating = {}; })
 
     (b   "Mod+F"       { maximize-column = {}; })
     (b   "Mod+Shift+F" { fullscreen-window = {}; })

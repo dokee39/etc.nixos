@@ -44,6 +44,7 @@ in
         enable = true;
         highlight.enable = true;
         indent.enable = true;
+        languageRegister.json = "jsonl";
       };
     }
     {
