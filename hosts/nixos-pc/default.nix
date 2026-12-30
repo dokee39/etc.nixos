@@ -49,6 +49,11 @@
     nct6687d
   ];
 
+  # HACK: Skip probe-time setup for onboard ALC4080 (0db0:36e7) to avoid ~5s boot stalls.
+  boot.extraModprobeConfig = ''
+    options snd_usb_audio quirk_flags=0db0:36e7:skip_iface_setup
+  '';
+
   # HACK: Avoid EDIFIER N300 timeouts when resuming from audio suspend.
   services.pipewire.wireplumber.extraConfig."51-no-suspend" = {
     "monitor.alsa.rules" = [{
