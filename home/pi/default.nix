@@ -1,4 +1,4 @@
-{ pkgs, osConfig, inputs, customPackages, ... }:
+{ pkgs, osConfig, customPackages, ... }:
 
 let
   pichat = pkgs.writeShellScriptBin "pichat" ''
@@ -73,14 +73,6 @@ in
     source = ./skills;
     recursive = true;
   };
-  home.file.".pi/agent/skills/readable-writing/SKILL.md".text = ''
-    ---
-    name: readable-writing
-    description: 自然语言写作规则。
-    disable-model-invocation: true
-    ---
-
-  '' + builtins.readFile "${inputs.readable-ai-writing}/自然语言写作规则.md";
 
   home.file.".pi/agent/extensions/web-tools.ts".source = ./extensions/web-tools.ts;
   home.file.".pi/agent/extensions/notify.ts".source = ./extensions/notify.ts;

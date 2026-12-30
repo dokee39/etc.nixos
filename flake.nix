@@ -72,10 +72,6 @@
       url = "git+https://gitlab.gnome.org/coreyberla/nautilus-image-converter.git?ref=master";
       flake = false;
     };
-    readable-ai-writing = {
-      url = "github:starx237/readable-ai-writing";
-      flake = false;
-    };
   };
 
   outputs = inputs: let
