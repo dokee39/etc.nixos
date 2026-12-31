@@ -155,7 +155,6 @@ in {
       pulse.enable = true;
     };
 
-    services.dbus.implementation = "broker";
     services.flatpak.enable = true;
 
     programs.dconf.enable = true;

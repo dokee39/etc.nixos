@@ -1,6 +1,10 @@
 { pkgs, osConfig, ... }:
 
 {
+  home.packages = with pkgs; [
+    teamspeak6-client
+  ];
+
   programs.obsidian.enable = true;
 
   programs.anki = {

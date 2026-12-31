@@ -59,7 +59,6 @@
     glow
     fx
     tlrc
-    libnotify
   ];
 
   services.tldr-update = {

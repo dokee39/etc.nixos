@@ -203,7 +203,6 @@ in
   systemd.user.services.fcitx5-daemon.Unit.X-Restart-Triggers = rimeYamlTriggers;
 
   home.sessionVariables = {
-    QT_IM_MODULE  = "fcitx";
     QT_IM_MODULES = "wayland;fcitx";
   };
 }

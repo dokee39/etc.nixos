@@ -34,8 +34,5 @@
     && osConfig.site.gpu.internal.nvidiaEnabled
   ) {
     LIBVA_DRIVER_NAME = "nvidia";
-    NVD_BACKEND = "direct";
-  } // lib.optionalAttrs osConfig.site.desktop.enable {
-    NIXOS_OZONE_WL = "1";
   };
 }

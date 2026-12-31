@@ -40,6 +40,7 @@
       playerctl
       brightnessctl
       pulsemixer
+      libnotify
 
       google-chrome
       osu-lazer-bin
