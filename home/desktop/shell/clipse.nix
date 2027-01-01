@@ -1,31 +1,36 @@
-{ pkgs, ... }:
+{ pkgs, osConfig, ... }:
+
 {
-  home.packages = with pkgs; [
-    wl-clipboard
-  ];
+  home.packages = [ pkgs.wl-clipboard ];
 
   services.clipse = {
     enable = true;
 
-    settings.keyBindings = {
-      up = "k";
-      down = "j";
-      end = "ctrl+l";
-      home = "ctrl+h";
-      nextPage = "l";
-      prevPage = "h";
-      preview = "tab";
-      remove = "d";
-      selectDown = " ";
-      selectUp = "S";
-      togglePinned = "v";
-    };
+    settings = {
+      keyBindings = {
+        up = "k";
+        down = "j";
+        prevPage = "h";
+        nextPage = "l";
+        home = "g";
+        end = "G";
+        preview = "tab";
+        remove = "d";
+        selectDown = "space,J";
+        selectUp = "K";
+        togglePinned = "P";
+        quit = "esc,q";
+      };
 
-    settings.imageDisplay = {
-      type = "kitty";
-      scaleX = 18;
-      scaleY = 18;
-      heightCut = 4;
+      imageDisplay = let
+        desktop = osConfig.site.desktop;
+        scale = desktop.monitors.${desktop.primaryMonitor}.scale;
+      in {
+        type = "kitty";
+        scaleX = builtins.floor (9 * scale);
+        scaleY = builtins.floor (16 * scale);
+        heightCut = 6;
+      };
     };
   };
 }
