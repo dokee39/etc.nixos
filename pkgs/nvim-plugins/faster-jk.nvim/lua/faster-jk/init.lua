@@ -30,21 +30,18 @@ local function get_step(streak)
   return math.min(1 + math.floor(streak / RAMP_EVERY), M.opts.max_step)
 end
 
-local function threshold_ns()
-  return M.opts.threshold * 1000000
-end
-
-local function is_motion_mode(mode)
+local function is_active_mode(mode)
   return mode == "n" or mode == "v" or mode == "V" or mode == "\22"
 end
 
 vim.on_key(function(_, typed)
-  if not typed or typed == "" then
+  if not state.last_key or not typed or typed == "" then
     return
   end
 
-  if not is_motion_mode(vim.api.nvim_get_mode().mode)
-    or (typed ~= "j" and typed ~= "k")
+  -- keytrans normalizes both legacy control bytes and CSI u keycodes.
+  if not is_active_mode(vim.api.nvim_get_mode().mode)
+    or vim.fn.keytrans(typed) ~= state.last_key
   then
     reset()
   end
@@ -56,39 +53,39 @@ function M.setup(opts)
   vim.validate("threshold", opts.threshold, "number", true)
   vim.validate("max_step", opts.max_step, "number", true)
 
-  M.opts = vim.tbl_extend("force", vim.deepcopy(defaults), opts)
+  M.opts = vim.tbl_extend("force", defaults, opts)
 end
 
-function M.expr(key)
-  if key ~= "j" and key ~= "k" then
-    return key
-  end
-
+function M.expr(key, wrap_motion)
+  local rhs = vim.keycode(key)
+  local id = vim.fn.keytrans(rhs)
   local mode = vim.api.nvim_get_mode().mode
 
   if vim.v.count > 0 then
     reset()
-    return key
+    return rhs
   end
 
   local now = uv.hrtime()
 
-  if state.last_key == key
+  if state.last_key == id
     and state.last_mode == mode
-    and (now - state.last_time) <= threshold_ns()
+    and (now - state.last_time) <= M.opts.threshold * 1e6
   then
     state.streak = state.streak + 1
   else
     state.streak = 0
   end
 
-  state.last_key = key
+  state.last_key = id
   state.last_mode = mode
   state.last_time = now
 
   local step = get_step(state.streak)
-  local motion = (vim.wo.wrap and (mode == "n" or mode == "v")) and ("g" .. key) or key
-  return step == 1 and motion or (tostring(step) .. motion)
+  local action = (wrap_motion and vim.wo.wrap and (mode == "n" or mode == "v"))
+    and ("g" .. rhs)
+    or rhs
+  return step == 1 and action or (tostring(step) .. action)
 end
 
 return M
