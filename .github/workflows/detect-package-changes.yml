@@ -2,6 +2,7 @@ name: detect-package-changes
 
 on:
   push:
+    branches: [main]
     paths: [flake.lock, sources.json]
   workflow_dispatch:
 
@@ -12,10 +13,11 @@ permissions:
 jobs:
   diff:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - uses: cachix/install-nix-action@v31
         with:
@@ -25,8 +27,13 @@ jobs:
       - name: Detect package changes
         env:
           GH_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
-          body=$(python3 scripts/detect-package-changes.py)
+          diff_args=()
+          if [ -n "$BEFORE_SHA" ]; then
+            diff_args=(--diff "$BEFORE_SHA" "$GITHUB_SHA")
+          fi
+          body=$(python3 scripts/detect-package-changes.py "${diff_args[@]}")
           if [ -n "$body" ]; then
             title="[bot][$(date +%F)] Update Report"
             gh issue create --label package-changes --title "$title" --body "$body"

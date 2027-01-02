@@ -77,46 +77,37 @@ def _fmt_date(ts: int | None) -> str:
 _EVAL_ERROR = "(error)"
 
 
-def _nix_attr_version(attr: str, rev: str) -> str | None:
-    for attempt in range(2):
-        try:
-            r = subprocess.run(
-                [
-                    "nix", "eval", "--json",
-                    f"github:NixOS/nixpkgs/{rev}#{attr}.version",
-                ],
-                capture_output=True, text=True, timeout=60,
-            )
-            if r.returncode == 0:
-                out = r.stdout.strip()
-                if out:
-                    v = json.loads(out)
-                    if isinstance(v, str) and v:
-                        return v
-                return None
-        except (subprocess.TimeoutExpired, json.JSONDecodeError):
-            pass
-    return _EVAL_ERROR
-
-
-def _nix_attr_homepage(attr: str, rev: str) -> str | None:
+def _nix_eval_packages(attrs: list[str], rev: str) -> dict[str, dict[str, str | None]]:
+    attr_map = "{" + " ".join(
+        f"{json.dumps(a)} = [" + " ".join(json.dumps(p) for p in a.split(".")) + "];"
+        for a in attrs
+    ) + "}"
+    # Evaluate all watched attrs in one call with tryEval so removed/renamed aliases do not abort the batch.
+    expr = f"""pkgs:
+let
+  get = builtins.foldl' (cur: k: if cur == null then null else cur.${{k}} or null) pkgs;
+  inspect = path:
+    let p = builtins.tryEval (get path); in
+    if !p.success then {{ version = "{_EVAL_ERROR}"; homepage = null; }}
+    else if p.value == null then {{ version = null; homepage = null; }}
+    else
+      let
+        v = builtins.tryEval (p.value.version or null);
+        h = builtins.tryEval (p.value.meta.homepage or null);
+      in {{
+        version = if !v.success then "{_EVAL_ERROR}" else if builtins.isString v.value && v.value != "" then v.value else null;
+        homepage = if h.success && builtins.isString h.value && h.value != "" then h.value else null;
+      }};
+in builtins.mapAttrs (_: inspect) {attr_map}"""
     r = subprocess.run(
-        [
-            "nix", "eval", "--json", "--apply",
-            "pkg: if pkg.meta ? homepage then pkg.meta.homepage else null",
-            f"github:NixOS/nixpkgs/{rev}#{attr}",
-        ],
-        capture_output=True, text=True, check=True, timeout=60,
+        ["nix", "eval", "--json", "--apply", expr, f"github:NixOS/nixpkgs/{rev}#legacyPackages.x86_64-linux"],
+        stdout=subprocess.PIPE, text=True, check=True, timeout=180,
     )
     return json.loads(r.stdout)
 
 
 def _fmt_ver(v: str | None) -> str:
-    if v is None:
-        return "(missing)"
-    if v == _EVAL_ERROR:
-        return "(error)"
-    return v
+    return "(missing)" if v is None else v
 
 
 def _repo_owner() -> str:
@@ -226,10 +217,12 @@ def main() -> None:
     attrs = json.loads(WATCH_FILE.read_text())
 
     pkg_changes: list[dict] = []
-    if old_nixpkgs != new_nixpkgs:
+    if old_nixpkgs != new_nixpkgs and attrs:
+        old_pkgs = _nix_eval_packages(attrs, old_nixpkgs)
+        new_pkgs = _nix_eval_packages(attrs, new_nixpkgs)
         for attr in attrs:
-            old_ver = _nix_attr_version(attr, old_nixpkgs)
-            new_ver = _nix_attr_version(attr, new_nixpkgs)
+            old_ver = old_pkgs[attr]["version"]
+            new_ver = new_pkgs[attr]["version"]
             if old_ver != new_ver:
                 change = {
                     "name": attr,
@@ -237,7 +230,7 @@ def main() -> None:
                     "new": _fmt_ver(new_ver),
                 }
                 if not args.plain:
-                    change["homepage"] = _nix_attr_homepage(attr, new_nixpkgs)
+                    change["homepage"] = new_pkgs[attr]["homepage"]
                 pkg_changes.append(change)
 
     # Part C: sources.json diff — always from the same refs as flake.lock
