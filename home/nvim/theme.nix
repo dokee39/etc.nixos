@@ -29,6 +29,9 @@
 
         RenderMarkdownCode = { bg = "surface"; };
         RenderMarkdownCodeInline = { bg = "surface"; };
+
+        StatusLineTerm = { link = "StatusLine"; "inherit" = false; };
+        StatusLineTermNC = { link = "StatusLineNC"; "inherit" = false; };
       };
     };
   };
