@@ -51,10 +51,11 @@ jobs:
       - name: Publish encrypted subscriptions
         working-directory: distribution
         run: |
+          git checkout --orphan publish
           cp "$RUNNER_TEMP/subscriptions/"{android,nixos}.yaml.age .
 
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add android.yaml.age nixos.yaml.age
           git commit -m "chore(subscriptions): refresh encrypted configs"
-          git push origin HEAD:subscriptions
+          git push --force-with-lease origin HEAD:subscriptions
